@@ -447,6 +447,13 @@ html[data-epic=ra] .bk{--ac:#c4561a}
 .tlp[aria-current=true]{background:var(--rubric);color:#fff;border-color:var(--rubric-deep)}
 .tl-step{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px}
 .bk-links{margin-top:16px;padding:10px 14px;border:1px solid var(--gold);border-radius:6px;background:rgba(246,236,208,.92);color:var(--ink)}.bk-links h3{margin:0 0 6px;font-size:1rem}.bk-links ul{margin:0;padding-left:18px;columns:2 220px}.bk-links a{color:var(--rubric-deep);text-decoration:underline}
+.bk.bk-full{position:fixed;inset:0;z-index:2147483000;max-width:none;margin:0;padding:8px 14px 10px;background:#1b130d;display:flex;flex-direction:column;overflow:hidden}
+.bk.bk-full .bk-bar{margin:2px 0 8px;color:#cdb487}
+.bk.bk-full .bk-book{height:auto;flex:1;min-height:0;width:100%;max-width:1800px;margin:0 auto}
+.bk.bk-full .bk-links{display:none}
+.bk-book.pdfp .cv{width:100%;flex:1;background-color:var(--pg)}
+body.bk-lock{overflow:hidden}
+body.bk-lock > header.desk-bar,body.bk-lock > .desk-bar{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.bk-leaf{display:none}}
 </style>
 <style id="amb-css">
@@ -2871,7 +2878,7 @@ const QUIZ = [
    o:['bhishma','drona','karna','shalya'], c:'bhishma',
    e:["Bhishma led for the first ten days, until he fell on his bed of arrows.","भीष्म ने पहले दस दिन नेतृत्व किया, जब तक वे शरशय्या पर नहीं गिरे।","முதல் பத்து நாட்கள் பீஷ்மர் வழிநடத்தினார்; பின் அம்புப் படுக்கையில் வீழ்ந்தார்.","మొదటి పది రోజులు భీష్ముడు నడిపాడు; తరువాత శరపంజరంపై పడిపోయాడు."] }
 ];
-const QUIZ_LEN = 10;
+const QUIZ_LEN = 15;
 
 /* =====================================================================
    EPIC SUPPORT — second epic (Rāmāyaṇa), simpler timeline paragraphs,
@@ -3509,15 +3516,50 @@ const HARD = { mb:[
   o:[["Rama’s ring and message","राम की अँगूठी और सन्देश","ராமரின் மோதிரமும் செய்தியும்","రాముని ఉంగరం, సందేశం"],["A bow from Lakshmana","लक्ष्मण का धनुष","லட்சுமணனின் வில்","లక్ష్మణుని విల్లు"],["A garland from Sugriva","सुग्रीव की माला","சுக்ரீவனின் மாலை","సుగ్రీవుని మాల"]],c:'0'}]};
 Object.values(HARD).forEach(b=>b.forEach(x=>{ x.e=x.o[+x.c]; }));
 const BANKS={easy:QUIZZES,medium:MED,hard:HARD};
+/* ===== Questions generated from the existing four-language characters & events ===== */
+(function(){
+  const sh=a=>a.slice().sort(()=>Math.random()-.5), pick=(a,x,n)=>sh(a.filter(y=>y!==x)).slice(0,n);
+  const T=(tpl,v)=>tpl.map((s,i)=>s.split('{x}').join(v[i]!=null?v[i]:v[0]));
+  const medE=a=>["Answer: "+a[0],"उत्तर: "+a[1],"விடை: "+a[2],"సమాధానం: "+a[3]];
+  const al=n=>n.concat(n.map(x=>x.split(/\s+/)[0]).filter(f=>f.length>2));
+  const TP={
+   role:["Which character is described as: “{x}”?","किस पात्र का वर्णन इस प्रकार है: “{x}”?","“{x}” என்று விவரிக்கப்படும் கதாபாத்திரம் யார்?","“{x}” అని వర్ణించబడిన పాత్ర ఎవరు?"],
+   grp:["Which group does {x} belong to?","{x} किस समूह से सम्बन्धित हैं?","{x} எந்தக் குழுவைச் சேர்ந்தவர்?","{x} ఏ సమూహానికి చెందినవారు?"],
+   part:["In which part of the epic does the event “{x}” occur?","“{x}” घटना महाकाव्य के किस भाग में आती है?","“{x}” என்ற நிகழ்வு காவியத்தின் எந்தப் பகுதியில் வருகிறது?","“{x}” అనే ఘట్టం ఇతిహాసంలో ఏ భాగంలో వస్తుంది?"],
+   pev:["Which of these events belongs to {x}?","इनमें से कौन-सी घटना {x} की है?","இவற்றில் {x} பகுதியைச் சேர்ந்த நிகழ்வு எது?","వీటిలో {x}కు చెందిన ఘట్టం ఏది?"],
+   wev:["Which event does this passage describe?","यह अनुच्छेद किस घटना का वर्णन करता है?","இந்தப் பகுதி எந்த நிகழ்வை விவரிக்கிறது?","ఈ భాగం ఏ ఘట్టాన్ని వివరిస్తుంది?"],
+   wch:["Which character does this passage describe?","यह अनुच्छेद किस पात्र का वर्णन करता है?","இந்தப் பகுதி எந்தக் கதாபாத்திரத்தை விவரிக்கிறது?","ఈ భాగం ఏ పాత్రను వివరిస్తుంది?"],
+   tname:["Type the name of the character described as: “{x}”","वह पात्र लिखिए जिसका वर्णन है: “{x}”","“{x}” என்று விவரிக்கப்படும் கதாபாத்திரத்தின் பெயரைத் தட்டச்சு செய்யுங்கள்","“{x}” అని వర్ణించబడిన పాత్ర పేరు టైప్ చేయండి"],
+   tpart:["Type the name of the part of the epic in which “{x}” occurs","“{x}” जिस भाग में आती है, उसका नाम लिखिए","“{x}” வரும் பகுதியின் பெயரைத் தட்டச்சு செய்யுங்கள்","“{x}” వచ్చే భాగం పేరు టైప్ చేయండి"]};
+  ['mb','ra'].forEach(ep=>{
+    const names=ep==='ra'?KANDA:PARVA, ev=ep==='ra'?EVENTS_RA:EVENTS, ch=CHARS.filter(c=>(c.epic||'mb')===ep), easy=QUIZZES[ep], med=MED[ep], hard=HARD[ep];
+    const parts=[...new Set(ev.map(e=>e.p))], ids=ch.map(c=>c.id), grps=CHAR_GROUPS[ep].slice(1).filter(g=>ch.some(c=>c.g===g));
+    parts.forEach(p=>NM['pt:'+p]=names[p]); ev.forEach((e,i)=>NM['ev:'+ep+i]=e.t); grps.forEach(g=>NM['gr:'+g]=UI['g_'+g]);
+    ch.forEach(c=>{
+      easy.push({q:T(TP.role,c.role),o:[c.id].concat(pick(ids,c.id,3)),c:c.id,e:c.bio});
+      if(grps.length>2) easy.push({q:T(TP.grp,c.name),o:grps.map(g=>'gr:'+g),c:'gr:'+c.g,e:c.role});
+      med.push({q:T(TP.tname,c.role),a:al(c.name),c:'ok',e:medE(c.name)});
+      hard.push({pt:c.bio,q:TP.wch,o:[c.name].concat(pick(ch.map(x=>x.name),c.name,3)),c:'0',e:c.name});
+    });
+    ev.forEach((e,i)=>{
+      const exp=e.d.length>=4?e.d:medE(names[e.p]), others=ev.map((x,j)=>j).filter(j=>ev[j].p!==e.p);
+      easy.push({q:T(TP.part,e.t),o:['pt:'+e.p].concat(pick(parts,e.p,3).map(p=>'pt:'+p)),c:'pt:'+e.p,e:exp});
+      easy.push({q:T(TP.pev,names[e.p]),o:['ev:'+ep+i].concat(pick(others,-1,3).map(j=>'ev:'+ep+j)),c:'ev:'+ep+i,e:exp});
+      med.push({q:T(TP.tpart,e.t),a:al(names[e.p]),c:'ok',e:medE(names[e.p])});
+      hard.push({pt:e.d,q:TP.wev,o:[e.t].concat(pick(ev.map(x=>x.t),e.t,3)),c:'0',e:e.t});
+    });
+  });
+})();
+
 const nrm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f\s'’.\-]/g,'').toLowerCase();
 const LV=[['easy',["Easy","आसान","எளிது","సులభం"],["Choose the answer","उत्तर चुनें","விடையைத் தேர்ந்தெடுங்கள்","సమాధానం ఎంచుకోండి"]],['medium',["Medium","मध्यम","நடுத்தரம்","మధ్యస్థం"],["Type the answer","उत्तर लिखें","விடையைத் தட்டச்சு செய்யுங்கள்","సమాధానం టైప్ చేయండి"]],['hard',["Hard","कठिन","கடினம்","కఠినం"],["Read a passage, then answer","अनुच्छेद पढ़ें, फिर उत्तर दें","பகுதியைப் படித்து விடையளியுங்கள்","భాగం చదివి సమాధానం ఇవ్వండి"]]];
-function lvlPick(){ const cur=state.level||'easy'; return `<div class="row" role="group" style="margin:10px 0">${LV.map(l=>`<button class="${cur===l[0]?'seal':'quiet'}" type="button" data-act="quiz-level" data-l="${l[0]}" aria-pressed="${cur===l[0]}">${esc(tx(l[1]))}</button>`).join('')}</div><p class="note">${esc(tx(LV.find(l=>l[0]===cur)[2]))}</p>`; }
+function lvlPick(){ const cur=state.level||'easy'; return `<div class="row" role="group" style="margin:10px 0">${LV.map(l=>`<button class="${cur===l[0]?'seal':'quiet'}" type="button" data-act="quiz-level" data-l="${l[0]}" aria-pressed="${cur===l[0]}">${esc(tx(l[1]))}</button>`).join('')}</div><p class="note">${esc(tx(LV.find(l=>l[0]===cur)[2]))}</p><p class="note">${esc(tx(["{n} questions in this pool · {k} random questions each round","इस पूल में {n} प्रश्न · हर राउंड में {k} यादृच्छिक प्रश्न","இத்தொகுப்பில் {n} கேள்விகள் · ஒவ்வொரு சுற்றிலும் {k} சீரற்ற கேள்விகள்","ఈ పూల్‌లో {n} ప్రశ్నలు · ప్రతి రౌండ్‌లో {k} యాదృచ్ఛిక ప్రశ్నలు"]).split('{n}').join(BANKS[cur][state.epic].length).split('{k}').join(Math.min(QUIZ_LEN,BANKS[cur][state.epic].length)))}</p>`; }
 function medInput(q,item,answered){
   if(!answered) return `<div class="row"><input id="qIn" type="text" autocomplete="off" spellcheck="false" style="flex:1;min-width:180px;padding:8px;font:inherit" placeholder="${esc(tx(["Type your answer","अपना उत्तर लिखें","உங்கள் விடையைத் தட்டச்சு செய்யுங்கள்","మీ సమాధానం టైప్ చేయండి"]))}"><button class="seal" type="button" data-act="quiz-submit">OK</button></div>`;
   return `<div class="opt ${q.chosen==='ok'?'ok':'no'}"><span class="mk" aria-hidden="true">${q.chosen==='ok'?'✓':'✗'}</span><span>${esc(q.typed)}</span></div>`;
 }
-function passHtml(q,item){ if(q.level!=='hard') return ''; const s=item.ps, tx0=s[0]==='mb'?PASSAGES.find(p=>p.id===s[1]).text:EVENTS_RA[s[1]].d;
-  return `<blockquote style="border-left:3px solid #c29a3c;margin:8px 0 14px;padding:4px 14px;font-style:italic">${esc(tx(tx0))}</blockquote>`; }
+function passHtml(q,item){ if(q.level!=='hard') return ''; const s=item.ps||[], tx0=item.pt||(s[0]==='mb'?PASSAGES.find(p=>p.id===s[1]).text:EVENTS_RA[s[1]].d), note=(tx0.length<4&&li()>0)?`<small style="display:block;font-style:normal;opacity:.7">${esc(tx(["","(अंग्रेज़ी अनुच्छेद)","(ஆங்கிலப் பகுதி)","(ఆంగ్ల భాగం)"]))}</small>`:'';
+  return `<blockquote style="border-left:3px solid #c29a3c;margin:8px 0 14px;padding:4px 14px;font-style:italic">${esc(tx(tx0))}${note}</blockquote>`; }
 function medSubmit(){ const q=state.quiz; if(!q||q.level!=='medium'||q.chosen!==null) return; const inp=$('#qIn'); if(!inp||!inp.value.trim()) return;
   const item=BANKS.medium[q.epic][q.order[q.i]], ok=item.a.some(x=>nrm(x)===nrm(inp.value)); q.typed=inp.value.trim(); q.chosen=ok?'ok':'x'; if(ok) q.score++; render(); const nx=$('[data-act="quiz-next"]'); if(nx) nx.focus(); }
 document.addEventListener('keydown',e=>{ if(e.target.id==='qIn'&&e.key==='Enter'){ e.preventDefault(); medSubmit(); } });
@@ -3551,7 +3593,7 @@ function viewQuiz(){
     inner = `${epicTabs()}<h2 class="folio-title">${title}</h2>
       <p class="bigscore">${esc(t('score',{s:q.score,m:total}))}</p>
       <p class="lede">${esc(t(msg))}</p>
-      <div class="row"><button class="seal" data-act="quiz-start" type="button">${esc(t('again'))}</button></div>
+      <div class="row"><button class="seal" data-act="quiz-start" type="button">${esc(t('again'))}</button><button class="quiet" data-act="quiz-menu" type="button">${esc(tx(["Change level","स्तर बदलें","நிலையை மாற்று","స్థాయి మార్చు"]))}</button></div>
       <h3 style="margin-top:1.4em">${esc(t('yourScores'))}</h3>
       ${histList(sc)}`;
   } else {
@@ -3687,6 +3729,7 @@ function viewBook(){
   return `<div class="bk" id="bk" data-th="${esc(store.get('pathaka.book.th','parch'))}" style="--fs:${store.get('pathaka.book.fs',18)}px"><div class="bk-bar" id="bkBar"></div><div class="bk-book" id="bkBook" tabindex="0" aria-label="${esc(t('dd_'+state.epic))}"></div>${bkLinks(state.epic)}</div>`;
 }
 function bookInit(){
+  bkClean();
   const ep=state.epic, sv=bkLoad(ep); BK=bookBuild(ep); BK.mk=sv.marks||[]; BK.busy=false; BK.two=bkTwo();
   const cur=Math.max(0,Math.min(BK.P.length-1,sv.page||0));
   BK.pos=BK.two?(cur%2?cur:cur-1):cur; bkDraw(); if(cur>0) toast('Resumed at page '+cur); bkAutoPdf(ep);
@@ -3698,7 +3741,7 @@ function bkDraw(){
   bk.className='bk-book'+(two?'':' one')+(BK.pdf?' pdfp'+((BK.zoom||1)>1?' zoomed':''):'');
   bk.innerHTML=`<div class="bk-pg bk-l" data-side="-1">${two?bkPage(BK.pos):''}</div><div class="bk-pg bk-r" data-side="1">${bkPage(two?BK.pos+1:BK.pos)}</div>`;
   const mk=BK.mk.includes(c);
-  $('#bkBar').innerHTML=`<button data-a="prev" ${BK.pos<=(two?-1:0)?'disabled':''} aria-label="Previous page">◀ Prev</button><span>Page ${c} / ${n-1}</span><span class="bk-prog"><i style="width:${Math.round(c/(n-1)*100)}%"></i></span><button data-a="next" ${(two?BK.pos+2:BK.pos+1)>=n?'disabled':''} aria-label="Next page">Next ▶</button><button data-a="${BK.pdf?'goto':'toc'}">${BK.pdf?'Go to page':'Contents'}</button><label class="bk-open">Open PDF<input type="file" accept="application/pdf" data-a="pdf" hidden></label><button data-a="mark" aria-pressed="${mk}">${mk?'★ Bookmarked':'☆ Bookmark'}</button>${BK.pdf?`<button data-a="z-" aria-label="Zoom out">🔍−</button><span class="bk-z" id="bkZ">${Math.round((BK.zoom||1)*100)}%</span><button data-a="z+" aria-label="Zoom in">🔍+</button><button data-a="z0">Fit</button>`:`<button data-a="fs-">A−</button><button data-a="fs+">A+</button>`}<select data-a="th" aria-label="Theme">${[['paper','Light paper'],['parch','Parchment'],['dark','Dark']].map(o=>`<option value="${o[0]}"${$('#bk').dataset.th===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+  $('#bkBar').innerHTML=`<button data-a="full" aria-label="Full screen">${$('#bk').classList.contains('bk-full')?'⛶ Exit full screen':'⛶ Full screen'}</button><button data-a="prev" ${BK.pos<=(two?-1:0)?'disabled':''} aria-label="Previous page">◀ Prev</button><span>Page ${c} / ${n-1}</span><span class="bk-prog"><i style="width:${Math.round(c/(n-1)*100)}%"></i></span><button data-a="next" ${(two?BK.pos+2:BK.pos+1)>=n?'disabled':''} aria-label="Next page">Next ▶</button><button data-a="${BK.pdf?'goto':'toc'}">${BK.pdf?'Go to page':'Contents'}</button><label class="bk-open">Open PDF<input type="file" accept="application/pdf" data-a="pdf" hidden></label><button data-a="mark" aria-pressed="${mk}">${mk?'★ Bookmarked':'☆ Bookmark'}</button>${BK.pdf?`<button data-a="z-" aria-label="Zoom out">🔍−</button><span class="bk-z" id="bkZ">${Math.round((BK.zoom||1)*100)}%</span><button data-a="z+" aria-label="Zoom in">🔍+</button><button data-a="z0">Fit</button>`:`<button data-a="fs-">A−</button><button data-a="fs+">A+</button>`}<select data-a="th" aria-label="Theme">${[['paper','Light paper'],['parch','Parchment'],['dark','Dark']].map(o=>`<option value="${o[0]}"${$('#bk').dataset.th===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>`;
   bkPaint(bk); bkSave();
 }
 function bkGo(page){ if(BK.busy) return; const cur=Math.max(0,Math.min(BK.P.length-1,page)); BK.pos=BK.two?(cur%2?cur:cur-1):cur; bkDraw(); }
@@ -3735,12 +3778,28 @@ document.addEventListener('click',e=>{
   if(a==='next') bkFlip(1); else if(a==='prev') bkFlip(-1); else if(a==='toc') bkGo(2);
   else if(a==='goto'){ const n=parseInt(prompt('Page (1–'+(BK.P.length-1)+')'),10); if(n) bkGo(n); }
   else if(a==='mark'){ const c=bkCur(), i=BK.mk.indexOf(c); i<0?BK.mk.push(c):BK.mk.splice(i,1); BK.mk.sort((x,y)=>x-y); bkDraw(); }
+  else if(a==='full') bkFull();
   else if(a==='z+'||a==='z-'||a==='z0') bkZoom(a==='z0'?1:(BK.zoom||1)+(a==='z+'?.5:-.5));
   else if(a==='fs+'||a==='fs-'){ const v=Math.max(13,Math.min(28,store.get('pathaka.book.fs',18)+(a==='fs+'?2:-2))); store.set('pathaka.book.fs',v); $('#bk').style.setProperty('--fs',v+'px'); }
   else if(el.classList.contains('bk-pg')&&!e.target.closest('button,a')&&!(BK.pdf&&BK.zoom>1)&&!bkDragged) bkFlip(+el.dataset.side);
 });
 document.addEventListener('change',async e=>{ if(e.target.dataset&&e.target.dataset.a==='pdf'&&e.target.files[0]&&BK){ bkOpenPdf(await e.target.files[0].arrayBuffer()); return; } if(e.target.dataset&&e.target.dataset.a==='th'&&$('#bk')){ $('#bk').dataset.th=e.target.value; store.set('pathaka.book.th',e.target.value); } });
-document.addEventListener('keydown',e=>{ if(state.view!=='book'||!BK||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if(BK.pdf&&(e.key==='+'||e.key==='=')){ bkZoom((BK.zoom||1)+.5); } else if(BK.pdf&&(e.key==='-'||e.key==='_')){ bkZoom((BK.zoom||1)-.5); } else if(e.key==='ArrowRight'){ bkFlip(1); } else if(e.key==='ArrowLeft'){ bkFlip(-1); } });
+document.addEventListener('keydown',e=>{ if(state.view!=='book'||!BK||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if(e.key==='f'||e.key==='F'){ bkFull(); return; } if(e.key==='Escape'&&$('#bk')&&$('#bk').classList.contains('bk-full')&&!document.fullscreenElement){ bkFull(false); return; } if(BK.pdf&&(e.key==='+'||e.key==='=')){ bkZoom((BK.zoom||1)+.5); } else if(BK.pdf&&(e.key==='-'||e.key==='_')){ bkZoom((BK.zoom||1)-.5); } else if(e.key==='ArrowRight'){ bkFlip(1); } else if(e.key==='ArrowLeft'){ bkFlip(-1); } });
+
+let bkPH=null;
+function bkClean(){ document.querySelectorAll('body > .bk').forEach(e=>e.remove()); document.body.classList.remove('bk-lock'); bkPH=null; if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
+function bkFull(on){
+  const bk=$('#bk'); if(!bk) return; on=on===undefined?!bk.classList.contains('bk-full'):on;
+  if(on&&bk.parentNode!==document.body){ bkPH=document.createComment('bk'); bk.parentNode.insertBefore(bkPH,bk); document.body.appendChild(bk); }
+  else if(!on&&bkPH&&bkPH.parentNode){ bkPH.parentNode.insertBefore(bk,bkPH); bkPH.remove(); bkPH=null; }
+  bk.classList.toggle('bk-full',on); document.body.classList.toggle('bk-lock',on);
+  if(on){ if(bk.requestFullscreen) bk.requestFullscreen().catch(()=>{}); } else if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  const b=bk.querySelector('[data-a=full]'); if(b) b.textContent=on?'⛶ Exit full screen':'⛶ Full screen';
+  setTimeout(()=>{ if(BK&&BK.pdf) $$('#bkBook canvas.pdfc').forEach(bkFit); },250);
+}
+document.addEventListener('fullscreenchange',()=>{ const bk=$('#bk'); if(!document.fullscreenElement&&bk&&bk.classList.contains('bk-full')) bkFull(false); });
+window.addEventListener('hashchange',()=>setTimeout(()=>{ if(state.view!=='book') bkClean(); },0));
+window.addEventListener('resize',()=>{ if(BK&&BK.pdf&&state.view==='book') $$('#bkBook canvas.pdfc').forEach(bkFit); });
 let bkDragged=false, bkDrag=null;
 document.addEventListener('wheel',e=>{ if(state.view!=='book'||!BK||!BK.pdf||!e.ctrlKey||!e.target.closest('#bkBook')) return; e.preventDefault(); bkZoom((BK.zoom||1)+(e.deltaY<0?.25:-.25)); },{passive:false});
 document.addEventListener('mousedown',e=>{ const pg=e.target.closest&&e.target.closest('.bk-pg'); if(state.view==='book'&&BK&&BK.pdf&&BK.zoom>1&&pg){ bkDrag={x:e.clientX,y:e.clientY,l:pg.scrollLeft,t:pg.scrollTop,pg}; bkDragged=false; pg.style.cursor='grabbing'; } });
@@ -3990,6 +4049,7 @@ document.addEventListener('click', e=>{
     case 'tl-play': Narr.play([eventSeg(parseInt(b.dataset.i,10))],0); break;
     case 'quiz-level': state.level=b.dataset.l; render(); break;
     case 'quiz-submit': medSubmit(); break;
+    case 'quiz-menu': state.quiz=null; render(); break;
     case 'quiz-start': startQuiz(); render(); break;
     case 'quiz-ans': {
       const q=state.quiz; if(!q||q.chosen!==null) break;
