@@ -17,6 +17,9 @@ Read retold folios with a narrator, meet the characters, follow the timeline, ta
 ## Run the site
 Open `index.html`, or serve it (needed for offline/PWA mode): `npx serve -l 8080 .`
 
+## Internet Archive
+The **Archive** page searches archive.org (public API, no key needed) for free Mahabharata and Ramayana books and manuscripts and opens them in archive.org's embedded reader. Items belong to their owners; check each licence.
+
 ## Accounts and scores
 By default accounts and scores are stored in the browser (passwords hashed with PBKDF2). To use Supabase, fill `CLOUD.url` and `CLOUD.anonKey` at the top of `js/app.js`.
 The **Progress** page (after login) shows your stats and a leaderboard of accounts in this browser.

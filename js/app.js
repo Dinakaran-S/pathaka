@@ -88,6 +88,16 @@ const UI = {
   board:    ["Leaderboard","लीडरबोर्ड","முன்னணிப் பட்டியல்","లీడర్‌బోర్డ్"],
   boardNote:["Ranked by average percentage among accounts in this browser.","इस ब्राउज़र के खातों में औसत प्रतिशत के अनुसार क्रम।","இந்த உலாவியிலுள்ள கணக்குகளில் சராசரி சதவீதத்தின்படி வரிசை.","ఈ బ్రౌజర్‌లోని ఖాతాలలో సగటు శాతం ప్రకారం క్రమం."],
   boardOwn: ["Online scores are private to each account, so only your own row is shown.","ऑनलाइन अंक हर खाते के निजी होते हैं, इसलिए केवल आपकी पंक्ति दिखती है।","ஆன்லைன் மதிப்பெண்கள் ஒவ்வொரு கணக்கிற்கும் தனிப்பட்டவை; உங்கள் வரிசை மட்டும் காட்டப்படுகிறது.","ఆన్‌లైన్ స్కోర్లు ప్రతి ఖాతాకు ప్రైవేట్; మీ వరుస మాత్రమే చూపబడుతుంది."],
+  nav_arch: ["Archive","अभिलेखागार","காப்பகம்","ఆర్కైవ్"],
+  archTitle: ["Internet Archive library","इंटरनेट आर्काइव पुस्तकालय","இன்டர்நெட் ஆர்க்கைவ் நூலகம்","ఇంటర్నెట్ ఆర్కైవ్ గ్రంథాలయం"],
+  archIntro: ["Search free books and manuscripts about the Mahabharata and Ramayana on archive.org, and read them here.","archive.org पर महाभारत और रामायण की निःशुल्क पुस्तकें और पांडुलिपियाँ खोजें और यहीं पढ़ें।","archive.org இல் மகாபாரதம், ராமாயணம் பற்றிய இலவச நூல்களையும் கையெழுத்துப் படிகளையும் தேடி இங்கேயே படியுங்கள்.","archive.org లో మహాభారత, రామాయణాల ఉచిత పుస్తకాలు, వ్రాతప్రతులను వెతికి ఇక్కడే చదవండి."],
+  archSearch: ["Search","खोजें","தேடு","వెతుకు"],
+  archPh: ["e.g. Mahabharata Sanskrit manuscript","जैसे: महाभारत संस्कृत पांडुलिपि","எ.கா. மகாபாரதம் சமஸ்கிருத கையெழுத்துப்படி","ఉదా: మహాభారతం సంస్కృత వ్రాతప్రతి"],
+  archNone: ["Nothing found. Try other words.","कुछ नहीं मिला। अन्य शब्द आज़माएँ।","எதுவும் கிடைக்கவில்லை. வேறு சொற்களை முயலுங்கள்.","ఏమీ దొరకలేదు. వేరే పదాలు ప్రయత్నించండి."],
+  archErr: ["Could not reach archive.org. Check your connection.","archive.org तक नहीं पहुँच सके। कनेक्शन जाँचें।","archive.org ஐ அடைய முடியவில்லை. இணைப்பைச் சரிபார்க்கவும்.","archive.org ను చేరుకోలేకపోయాము. కనెక్షన్ చూడండి."],
+  archOpen: ["Open on archive.org","archive.org पर खोलें","archive.org இல் திற","archive.org లో తెరవండి"],
+  archRead: ["Read here","यहीं पढ़ें","இங்கே படி","ఇక్కడే చదవండి"],
+  archNote: ["Books come from the Internet Archive and belong to their owners. Check the licence on each page.","पुस्तकें इंटरनेट आर्काइव से हैं और उनके स्वामियों की हैं। हर पृष्ठ पर लाइसेंस जाँचें।","நூல்கள் இன்டர்நெட் ஆர்க்கைவிலிருந்து வருகின்றன; அவை அவற்றின் உரிமையாளர்களுக்குரியவை. ஒவ்வொரு பக்கத்திலும் உரிமத்தைப் பாருங்கள்.","పుస్తకాలు ఇంటర్నెట్ ఆర్కైవ్ నుండి వచ్చాయి, వాటి యజమానులవి. ప్రతి పేజీలో లైసెన్స్ చూడండి."],
   nav_about:["About","परिचय","பற்றி","గురించి"],
   language: ["Language","भाषा","மொழி","భాష"],
   login:    ["Log in","लॉग इन","உள்நுழை","లాగిన్"],
@@ -840,7 +850,7 @@ RQUIZ.push(
 })();
 /* Character photos: drop images/characters/<id>.webp|jpg|png and they replace the drawn portrait. */
 (function(){
-  const exts=['webp','jpg','jpeg','png']; let found=0, pending=CHARS.length;
+  const exts=['jpg','webp','png','jpeg']; let found=0, pending=CHARS.length;
   CHARS.forEach(c=>{
     const tryExt=i=>{
       if(i>=exts.length){ if(--pending===0&&found&&window.__rerender) window.__rerender(); return; }
@@ -1082,7 +1092,7 @@ window.addEventListener('pagehide', () => Narr.stop(true));
 /* ---------------------------------------------------------------------
    chrome: header, nav, auth box, footer
    --------------------------------------------------------------------- */
-const VIEWS = ['home','scan','chars','time','quiz','about','book','me'];
+const VIEWS = ['home','scan','chars','time','quiz','about','book','me','archive'];
 const EPIC_VIEWS = ['chars','time','quiz','book'];     // sections controlled by the selected epic
 function renderChrome(){
   document.documentElement.lang = state.lang;
@@ -1100,7 +1110,7 @@ function renderChrome(){
       ['mb','ra'].map(k=>`<li role="none"><button class="dd-item" type="button" role="menuitemradio" tabindex="-1" data-act="dd-epic" data-e="${k}" aria-checked="${state.epic===k}">${esc(t('dd_'+k))}</button></li>`).join('')
     }</ul></div>`;
   // Home | Manuscript | ITIHASA ▾ | Timeline | Quiz | Folio reader   (Characters lives inside ITIHASA)
-  $('#nav').innerHTML = link(['home','nav_home']) + dd + link(['book','nav_book']) + link(['time','nav_time']) + link(['quiz','nav_quiz']) + link(['scan','nav_scan']) + (me()?link(['me','nav_me']):'');
+  $('#nav').innerHTML = link(['home','nav_home']) + dd + link(['book','nav_book']) + link(['time','nav_time']) + link(['quiz','nav_quiz']) + link(['scan','nav_scan']) + link(['archive','nav_arch']) + (me()?link(['me','nav_me']):'');
   const u=me();
   $('#authBox').innerHTML = u
     ? `<span class="hello">${esc(t('hello',{n:u.name}))}</span><button class="brass" data-act="logout" type="button">${esc(t('logout'))}</button>`
@@ -1684,12 +1694,67 @@ function viewMe(){
    +'<section class="page page-right"><div class="folio"><h2 class="folio-title">'+esc(t('board'))+'</h2>'+list+'<p class="note">'+esc(sb?t('boardOwn'):t('boardNote'))+'</p></div></section>';
 }
 
+/* ---------------------------------------------------------------------
+   Internet Archive (archive.org) browser — public search API + embed viewer
+   --------------------------------------------------------------------- */
+const ARCH = { q:'', docs:null, busy:false, err:false, open:null };
+const ARCH_PRESETS = [
+  ['Mahabharata','(mahabharata OR mahabharat OR "maha bharata")'],
+  ['Ramayana','(ramayana OR ramayan OR valmiki)'],
+  ['Sanskrit manuscripts','(mahabharata OR ramayana) AND (manuscript OR sanskrit OR devanagari)'],
+  ['Bhagavad Gita','(bhagavad OR "bhagavad gita" OR gita)']
+];
+const archId = id => /^[A-Za-z0-9._-]{1,200}$/.test(id) ? id : '';
+function viewArchive(){
+  const chips = ARCH_PRESETS.map((p,i)=>'<button class="chip" type="button" data-arch="preset" data-i="'+i+'">'+esc(p[0])+'</button>').join('');
+  return '<section class="page page-left" aria-label="'+esc(t('archTitle'))+'"><div class="folio"><h2 class="folio-title">'+esc(t('archTitle'))+'</h2>'+
+    '<p class="lede">'+esc(t('archIntro'))+'</p>'+
+    '<div class="row" role="search"><input class="inp" id="archQ" type="search" maxlength="120" placeholder="'+esc(t('archPh'))+'" aria-label="'+esc(t('archSearch'))+'" value="'+esc(ARCH.q)+'"><button class="seal" type="button" data-arch="go">'+esc(t('archSearch'))+'</button></div>'+
+    '<div class="chips" style="margin:.6em 0">'+chips+'</div><p class="note">'+esc(t('archNote'))+'</p></div></section>'+
+    '<section class="page page-right" aria-live="polite"><div class="folio" id="archOut">'+archResults()+'</div></section>';
+}
+function archResults(){
+  if(ARCH.busy) return '<p class="note">…</p>';
+  if(ARCH.err) return '<p class="err">'+esc(t('archErr'))+'</p>';
+  if(ARCH.open){
+    const id=archId(ARCH.open); if(!id) return '';
+    return '<div class="row"><a class="quiet" href="https://archive.org/details/'+id+'" target="_blank" rel="noopener">'+esc(t('archOpen'))+'</a><button class="quiet" type="button" data-arch="back">←</button></div>'+
+      '<iframe class="arch-frame" title="archive.org" src="https://archive.org/embed/'+id+'" allowfullscreen loading="lazy"></iframe>';
+  }
+  if(!ARCH.docs) return '<p class="note">'+esc(t('archIntro'))+'</p>';
+  if(!ARCH.docs.length) return '<p class="note">'+esc(t('archNone'))+'</p>';
+  return '<ul class="arch-list">'+ARCH.docs.map(d=>{ const id=archId(d.identifier); if(!id) return '';
+    const title=Array.isArray(d.title)?d.title[0]:d.title, by=Array.isArray(d.creator)?d.creator[0]:d.creator;
+    return '<li><img src="https://archive.org/services/img/'+id+'" alt="" loading="lazy" width="56" height="72"><div><strong>'+esc(title||id)+'</strong><br><small>'+esc([by,d.year].filter(Boolean).join(' · '))+'</small><br>'+
+      '<button class="chip" type="button" data-arch="read" data-id="'+id+'">'+esc(t('archRead'))+'</button> <a class="chip" href="https://archive.org/details/'+id+'" target="_blank" rel="noopener">'+esc(t('archOpen'))+'</a></div></li>'; }).join('')+'</ul>';
+}
+async function archSearch(q, base){
+  ARCH.q=q; ARCH.open=null; ARCH.busy=true; ARCH.err=false; archPaint();
+  const query=(base||'(mahabharata OR ramayana)')+(base&&q?' AND ':'')+(q?'('+q.replace(/[^\p{L}\p{N} _-]/gu,' ').trim()+')':'')+' AND mediatype:texts';
+  try{
+    const r=await fetch('https://archive.org/advancedsearch.php?q='+encodeURIComponent(query)+'&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=year&sort[]=downloads+desc&rows=24&output=json');
+    if(!r.ok) throw new Error(r.status);
+    ARCH.docs=(await r.json()).response.docs||[];
+  }catch(e){ ARCH.err=true; }
+  ARCH.busy=false; archPaint();
+}
+function archPaint(){ const o=document.getElementById('archOut'); if(o&&state.view==='archive') o.innerHTML=archResults(); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-arch]'); if(!b||state.view!=='archive') return;
+  const a=b.dataset.arch;
+  if(a==='go'){ const q=(document.getElementById('archQ').value||'').trim(); archSearch(q,q?'':null); }
+  else if(a==='preset'){ const p=ARCH_PRESETS[+b.dataset.i]; document.getElementById('archQ').value=''; archSearch('',p[1]); }
+  else if(a==='read'){ ARCH.open=b.dataset.id; archPaint(); }
+  else if(a==='back'){ ARCH.open=null; archPaint(); }
+});
+document.addEventListener('keydown',e=>{ if(e.target.id==='archQ'&&e.key==='Enter'){ e.preventDefault(); document.querySelector('[data-arch=go]').click(); } });
+
 function render(){
   document.documentElement.dataset.epic = ['chars','time','quiz','book'].includes(state.view) ? state.epic : 'mb';
   const host=$('#readerHost'), book=$('main.book');
   if(state.view==='scan'){ app.innerHTML=''; book.hidden=true; host.hidden=false; ensureReader(); return; }
   host.hidden=true; book.hidden=false;
-  const fn = { book:viewBook, home:viewHome, read:viewRead, chars:viewChars, time:viewTime, quiz:viewQuiz, about:viewAbout, me:viewMe }[state.view];
+  const fn = { book:viewBook, home:viewHome, read:viewRead, chars:viewChars, time:viewTime, quiz:viewQuiz, about:viewAbout, me:viewMe, archive:viewArchive }[state.view];
   app.innerHTML = fn();
   if(state.view==='read') refreshVoiceUi();
   if(state.view==='book') bookInit();
