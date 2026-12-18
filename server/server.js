@@ -4,10 +4,27 @@ const KEY = process.env.GEMINI_API_KEY, TOKEN = process.env.PROXY_TOKEN || '';
 const ORIGIN = process.env.ALLOWED_ORIGIN || 'http://localhost:8080', PORT = process.env.PORT || 8787;
 if (!KEY) { console.error('Set GEMINI_API_KEY first (see .env.example).'); process.exit(1); }
 const cors = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST, GET, OPTIONS', 'Vary': 'Origin' };
+const ttsHits = {};
 const send = (res, code, obj) => { res.writeHead(code, { ...cors, 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
 http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
   if (req.url === '/health') return send(res, 200, { ok: true });
+  // Text-to-speech proxy for Hindi/Tamil/Telugu when the device has no voice. Browsers send a Range header with <audio>,
+  // which Google's TTS endpoint rejects with 404, so the request is made here instead. Set CLOUD.ttsUrl to <this server>/tts.
+  if (req.method === 'GET' && req.url.startsWith('/tts')) {
+    const q = new URL(req.url, 'http://x').searchParams, lang = q.get('lang') || 'en', text = (q.get('text') || '').slice(0, 200);
+    const ip = req.socket.remoteAddress, now = Date.now(), hits = (ttsHits[ip] || []).filter(t => now - t < 60000);
+    if (hits.length >= 40) return send(res, 429, { error: { message: 'Slow down' } });
+    ttsHits[ip] = [...hits, now];
+    if (!/^(en|hi|ta|te)$/.test(lang) || !text.trim()) return send(res, 400, { error: { message: 'Bad request' } });
+    try {
+      const r = await fetch('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=' + lang + '&q=' + encodeURIComponent(text), { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(15000) });
+      if (!r.ok) return send(res, 502, { error: { message: 'Voice service error ' + r.status } });
+      const buf = Buffer.from(await r.arrayBuffer());
+      res.writeHead(200, { ...cors, 'Content-Type': 'audio/mpeg', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=86400' });
+      return res.end(buf);
+    } catch (e) { return send(res, 502, { error: { message: e.message } }); }
+  }
   if (req.method !== 'POST' || !/\/chat\/completions$/.test(req.url)) return send(res, 404, { error: { message: 'Not found' } });
   if (TOKEN && req.headers.authorization !== 'Bearer ' + TOKEN) return send(res, 401, { error: { message: 'Bad access token' } });
   let raw = ''; for await (const c of req) { raw += c; if (raw.length > 14e6) return send(res, 413, { error: { message: 'Image too large' } }); }
