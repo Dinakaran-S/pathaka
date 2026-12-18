@@ -746,6 +746,90 @@ const RQUIZ = [
  { q:["Which kind rakshasi comforted Sita by telling the guards of a dream that Rama would win?"], o:['trijata','mandodari','shabari','kaikeyi'], c:'trijata',
    e:["Trijata was among Sita’s guards in Lanka. She treated Sita kindly and spoke of a dream in which Ravana fell."] }
 ];
+/* =====================================================================
+   MORE CONTENT (v2) — extra characters, quiz questions.
+   Names are in all four languages; longer texts fall back to English.
+   ===================================================================== */
+Object.assign(ART, {
+  abhimanyu:{sk:'#c98f58',cl:'#8c2a1b',h:'crown',hc:'#1c1208',em:'wheel'},
+  shakuni:{sk:'#b98350',cl:'#4a3a6a',h:'knot',hc:'#3a2a1c',b:1,em:'dice'},
+  dhritarashtra:{sk:'#c98f58',cl:'#d9d2bd',h:'crown',hc:'#2b1b0f',b:1,em:'palace'},
+  ashvatthama:{sk:'#b98350',cl:'#6a4a1c',h:'jata',hc:'#1c1208',em:'sun'},
+  sanjaya:{sk:'#c98f58',cl:'#e9e0c8',h:'knot',hc:'#3a2a1c',em:'scroll'},
+  dasharatha:{sk:'#c98f58',cl:'#e0a23a',h:'crown',hc:'#ece8de',b:1,em:'palace'},
+  kaikeyi:{sk:'#d6a06a',cl:'#8a2a3a',h:'veil',hc:'#1c1208',em:'lotus'},
+  sugriva:{sk:'#c9803a',cl:'#7a5a1c',h:'crown',hc:'#5a3b22',em:'mountain'},
+  kumbhakarna:{sk:'#5a4a6a',cl:'#3a2a4a',h:'crown',hc:'#1c1208',b:1,em:'mace'},
+  indrajit:{sk:'#5a4a6a',cl:'#6a1d12',h:'crown',hc:'#1c1208',em:'arrows'}
+});
+CHARS.push(
+ { id:'abhimanyu', epic:'mb', g:'pandava', name:L4("Abhimanyu|अभिमन्यु|அபிமன்யு|అభిమన్యుడు"),
+   role:["Young hero, son of Arjuna and Subhadra"],
+   bio:["Abhimanyu was the brave son of Arjuna and Subhadra, Krishna’s sister. Even before his birth he is said to have heard how to enter the chakravyuha, a spiralling battle formation, but not how to leave it."],
+   imp:["On the thirteenth day of the war he broke into the chakravyuha to open a path for the Pandavas. Surrounded by many warriors, he fought alone with great courage until he fell. His story is remembered for bravery and sacrifice."] },
+ { id:'shakuni', epic:'mb', g:'kaurava', name:L4("Shakuni|शकुनि|சகுனி|శకుని"),
+   role:["Prince of Gandhara, uncle of Duryodhana"],
+   bio:["Shakuni was Gandhari’s brother and Duryodhana’s clever uncle. He was a master of dice and often gave Duryodhana crafty advice against the Pandavas."],
+   imp:["He played the fateful game of dice against Yudhishthira, which cost the Pandavas their kingdom and sent them into exile. This game set the whole war in motion."] },
+ { id:'dhritarashtra', epic:'mb', g:'elders', name:L4("Dhritarashtra|धृतराष्ट्र|திருதராஷ்டிரன்|ధృతరాష్ట్రుడు"),
+   role:["Blind king of Hastinapura, father of the Kauravas"],
+   bio:["Dhritarashtra was the eldest son in the Kuru line but, being blind, he could not at first take the throne. He later ruled as king and was the father of the hundred Kauravas."],
+   imp:["His love for his eldest son Duryodhana made it hard for him to stop the dice game and the quarrel with the Pandavas. He listened to the war through Sanjaya’s account and grieved deeply at its end."] },
+ { id:'ashvatthama', epic:'mb', g:'kaurava', name:L4("Ashvatthama|अश्वत्थामा|அஸ்வத்தாமன்|అశ్వత్థామ"),
+   role:["Son of Drona and one of the last warriors of the Kauravas"],
+   bio:["Ashvatthama was the son of the teacher Drona and was born with a jewel on his forehead. He was a skilled and fierce warrior who fought for the Kauravas."],
+   imp:["After the war he attacked the sleeping Pandava camp at night. He was cursed by Krishna to wander the earth, and his story warns about anger and revenge."] },
+ { id:'sanjaya', epic:'mb', g:'others', name:L4("Sanjaya|संजय|சஞ்சயன்|సంజయుడు"),
+   role:["Royal charioteer and narrator of the war"],
+   bio:["Sanjaya served King Dhritarashtra and was granted by Vyasa the gift of divine sight, so that he could see the battle at Kurukshetra from afar."],
+   imp:["He told Dhritarashtra everything that happened in the war, including the Bhagavad Gita. Through him, the epic reaches us as a story told from the inside of the battlefield."] },
+ { id:'dasharatha', epic:'ra', g:'ayodhya', name:L4("King Dasharatha|राजा दशरथ|தசரதன்|దశరథుడు"),
+   role:["King of Ayodhya, father of Rama"],
+   bio:["Dasharatha ruled Ayodhya wisely and had four sons: Rama, Bharata, Lakshmana and Shatrughna. He loved Rama most of all."],
+   imp:["Bound by an old promise to Kaikeyi, he had to send Rama to the forest. Unable to bear the separation, he died of grief, a story about the weight of a given word."] },
+ { id:'kaikeyi', epic:'ra', g:'ayodhya', name:L4("Kaikeyi|कैकेयी|கைகேயி|కైకేయి"),
+   role:["Queen of Ayodhya, mother of Bharata"],
+   bio:["Kaikeyi was King Dasharatha’s youngest queen. She once saved his life in battle, and he promised her two boons."],
+   imp:["Persuaded by her maid Manthara, she asked that Bharata be crowned and that Rama be exiled for fourteen years. Her choice set the whole Ramayana in motion, though she later regretted it."] },
+ { id:'sugriva', epic:'ra', g:'allies', name:L4("Sugriva|सुग्रीव|சுக்ரீவன்|సుగ్రీవుడు"),
+   role:["Vanara king of Kishkindha"],
+   bio:["Sugriva was the exiled king of the vanaras (forest people with monkey-like features) of Kishkindha. He met Rama while hiding from his brother Vali."],
+   imp:["Rama helped him regain his throne, and in return Sugriva sent his vast army to search for Sita and to fight Ravana. Their friendship shows how kindness is repaid."] },
+ { id:'kumbhakarna', epic:'ra', g:'lanka', name:L4("Kumbhakarna|कुम्भकर्ण|கும்பகர்ணன்|కుంభకర్ణుడు"),
+   role:["Giant warrior, younger brother of Ravana"],
+   bio:["Kumbhakarna was a huge and mighty rakshasa who, because of a boon gone wrong, slept for months at a time."],
+   imp:["Though he told Ravana that kidnapping Sita was wrong, he still fought for his brother out of family loyalty and fell in battle. He is remembered for his strength and his sense of duty."] },
+ { id:'indrajit', epic:'ra', g:'lanka', name:L4("Indrajit|इन्द्रजित्|இந்திரஜித்|ఇంద్రజిత్తు"),
+   role:["Prince of Lanka, son of Ravana"],
+   bio:["Indrajit, also called Meghanada, was Ravana’s eldest son. He earned his name by defeating Indra, king of the gods, and was famous for his magic weapons."],
+   imp:["He wounded Rama and Lakshmana with the serpent-arrows, but was finally defeated by Lakshmana during a fire ritual he was performing for victory."] }
+);
+CHARS.forEach(c => { if(!NM[c.id]) NM[c.id] = c.name; });
+QUIZ.push(
+ { q:["Which young hero broke into the chakravyuha formation on the thirteenth day of the war?"], o:['abhimanyu','arjuna','bhima','karna'], c:'abhimanyu',
+   e:["Abhimanyu, Arjuna’s son, entered the chakravyuha to help the Pandavas, but he had not learned how to leave it."] },
+ { q:["Who was Duryodhana’s clever uncle, a master of the game of dice?"], o:['shakuni','drona','vidura','sanjaya'], c:'shakuni',
+   e:["Shakuni of Gandhara played the dice game against Yudhishthira and won the Pandavas’ kingdom for Duryodhana."] },
+ { q:["Who described the war at Kurukshetra to the blind king, using divine sight?"], o:['sanjaya','vyasa','vidura','ashvatthama'], c:'sanjaya',
+   e:["Vyasa gave Sanjaya the gift of divine sight, so he could narrate the whole battle, including the Gita, to Dhritarashtra."] },
+ { q:["Who was the blind king of Hastinapura and father of the hundred Kauravas?"], o:['dhritarashtra','yudhishthira','bhishma','vyasa'], c:'dhritarashtra',
+   e:["Dhritarashtra, husband of Gandhari, ruled Hastinapura and was the father of Duryodhana and his ninety-nine brothers."] },
+ { q:["Whose son attacked the sleeping Pandava camp on the last night of the war?"], o:['ashvatthama','karna','duryodhana','shakuni'], c:'ashvatthama',
+   e:["Ashvatthama, the son of Drona, attacked the camp at night out of grief and anger over his father’s death."] }
+);
+RQUIZ.push(
+ { q:["Whose promise to Kaikeyi led to Rama being sent to the forest?"], o:['dasharatha','bharata','sugriva','ravana'], c:'dasharatha',
+   e:["King Dasharatha had promised Kaikeyi two boons, and she used them to ask for Rama’s exile and Bharata’s coronation."] },
+ { q:["Which queen of Ayodhya asked for Rama to be exiled for fourteen years?"], o:['kaikeyi','sita','mandodari','trijata'], c:'kaikeyi',
+   e:["Kaikeyi, persuaded by her maid Manthara, asked for Rama’s exile and Bharata’s crowning."] },
+ { q:["Who was the vanara king that sent his army to help Rama search for Sita?"], o:['sugriva','hanuman','vibhishana','jatayu'], c:'sugriva',
+   e:["Rama helped Sugriva regain Kishkindha, and Sugriva in turn organised the search for Sita."] },
+ { q:["Which giant brother of Ravana slept for months at a time?"], o:['kumbhakarna','vibhishana','indrajit','ravana'], c:'kumbhakarna',
+   e:["Kumbhakarna slept for months because of a boon, and was woken to fight in the war at Lanka."] },
+ { q:["Which son of Ravana earned his name by defeating Indra?"], o:['indrajit','kumbhakarna','vibhishana','bharata'], c:'indrajit',
+   e:["Indrajit, also called Meghanada, was Ravana’s eldest son and was famed for his magical weapons."] }
+);
+
 const QUIZZES = { mb:QUIZ, ra:RQUIZ };
 
 /* ---------------------------------------------------------------------
