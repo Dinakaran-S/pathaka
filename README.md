@@ -10,6 +10,7 @@ Read retold folios with a narrator, meet the characters, follow the timeline, ta
 | `js/app.js` | App logic: i18n strings, characters, timeline, quiz, accounts, routing, progress page |
 | `js/ambience.js` | Background scene and sound |
 | `manifest.webmanifest`, `sw.js`, `icon.svg` | PWA: installable, app shell works offline |
+| `images/characters/` | Optional character pictures (see its README) |
 | `books/` | Digital book PDFs |
 | `server/` | Optional Gemini proxy for the Folio Reader |
 
