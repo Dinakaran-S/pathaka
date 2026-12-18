@@ -11,7 +11,6 @@ Read retold folios with a narrator, meet the characters, follow the timeline, ta
 | `js/ambience.js` | Background scene and sound |
 | `manifest.webmanifest`, `sw.js`, `icon.svg` | PWA: installable, app shell works offline |
 | `images/characters/` | Optional character pictures (see its README) |
-| `books/` | Digital book PDFs |
 | `server/` | Optional Gemini proxy for the Folio Reader |
 
 ## Run the site
@@ -38,5 +37,3 @@ Image tools in the Folio Reader (under "Adjust the light"): straighten (-15 to +
 
 Never commit `.env`; `ALLOWED_ORIGIN` must match the origin serving `index.html`. For production use HTTPS and rate limiting.
 
-## Digital books
-Nav → Book. Progress, bookmarks, font size and theme are saved per epic in localStorage.

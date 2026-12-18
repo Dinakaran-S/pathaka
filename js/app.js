@@ -1092,8 +1092,8 @@ window.addEventListener('pagehide', () => Narr.stop(true));
 /* ---------------------------------------------------------------------
    chrome: header, nav, auth box, footer
    --------------------------------------------------------------------- */
-const VIEWS = ['home','scan','chars','time','quiz','about','book','me','archive'];
-const EPIC_VIEWS = ['chars','time','quiz','book'];     // sections controlled by the selected epic
+const VIEWS = ['home','scan','chars','time','quiz','about','me','archive'];
+const EPIC_VIEWS = ['chars','time','quiz'];     // sections controlled by the selected epic
 function renderChrome(){
   document.documentElement.lang = state.lang;
   document.title = 'Pāṭhaka — ' + t('tag');
@@ -1110,7 +1110,7 @@ function renderChrome(){
       ['mb','ra'].map(k=>`<li role="none"><button class="dd-item" type="button" role="menuitemradio" tabindex="-1" data-act="dd-epic" data-e="${k}" aria-checked="${state.epic===k}">${esc(t('dd_'+k))}</button></li>`).join('')
     }</ul></div>`;
   // Home | Manuscript | ITIHASA ▾ | Timeline | Quiz | Folio reader   (Characters lives inside ITIHASA)
-  $('#nav').innerHTML = link(['home','nav_home']) + dd + link(['book','nav_book']) + link(['time','nav_time']) + link(['quiz','nav_quiz']) + link(['scan','nav_scan']) + link(['archive','nav_arch']) + (me()?link(['me','nav_me']):'');
+  $('#nav').innerHTML = link(['home','nav_home']) + dd + link(['time','nav_time']) + link(['quiz','nav_quiz']) + link(['scan','nav_scan']) + link(['archive','nav_arch']) + (me()?link(['me','nav_me']):'');
   const u=me();
   $('#authBox').innerHTML = u
     ? `<span class="hello">${esc(t('hello',{n:u.name}))}</span><button class="brass" data-act="logout" type="button">${esc(t('logout'))}</button>`
@@ -1750,7 +1750,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{ if(e.target.id==='archQ'&&e.key==='Enter'){ e.preventDefault(); document.querySelector('[data-arch=go]').click(); } });
 
 function render(){
-  document.documentElement.dataset.epic = ['chars','time','quiz','book'].includes(state.view) ? state.epic : 'mb';
+  document.documentElement.dataset.epic = ['chars','time','quiz'].includes(state.view) ? state.epic : 'mb';
   const host=$('#readerHost'), book=$('main.book');
   if(state.view==='scan'){ app.innerHTML=''; book.hidden=true; host.hidden=false; ensureReader(); return; }
   host.hidden=true; book.hidden=false;
