@@ -10,11 +10,15 @@ Read retold folios with a narrator, meet the characters, follow the timeline, ta
 | `js/app.js` | App logic: i18n strings, characters, timeline, quiz, accounts, routing, progress page |
 | `js/ambience.js` | Background scene and sound |
 | `manifest.webmanifest`, `sw.js`, `icon.svg` | PWA: installable, app shell works offline |
+| `images/characters/` | Optional character pictures (see its README) |
 | `books/` | Digital book PDFs |
 | `server/` | Optional Gemini proxy for the Folio Reader |
 
 ## Run the site
 Open `index.html`, or serve it (needed for offline/PWA mode): `npx serve -l 8080 .`
+
+## Internet Archive
+The **Archive** page searches archive.org (public API, no key needed) for free Mahabharata and Ramayana books and manuscripts and opens them in archive.org's embedded reader. Items belong to their owners; check each licence.
 
 ## Accounts and scores
 By default accounts and scores are stored in the browser (passwords hashed with PBKDF2). To use Supabase, fill `CLOUD.url` and `CLOUD.anonKey` at the top of `js/app.js`.
@@ -28,6 +32,10 @@ The **Progress** page (after login) shows your stats and a leaderboard of accoun
     export $(grep -v '^#' .env | xargs) && node server.js     # Node 18+
 
 In the Folio Reader's Scribe's desk choose "OpenAI-compatible", Base URL `http://localhost:8787/v1`, API key = `PROXY_TOKEN`, model e.g. `gemini-flash-latest`.
+Reading accuracy: the reader asks the model to re-check each line against the image (a second request, switchable in Scribe's desk), and flags lines whose Devanagari and IAST disagree as low confidence.
+
+Image tools in the Folio Reader (under "Adjust the light"): straighten (-15 to +15 degrees), sharpen the strokes, and crop to the text. Cropping tightly around the text and straightening the lines noticeably helps the model read faint or crowded folios.
+
 Never commit `.env`; `ALLOWED_ORIGIN` must match the origin serving `index.html`. For production use HTTPS and rate limiting.
 
 ## Digital books

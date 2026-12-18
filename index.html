@@ -516,6 +516,7 @@ dialog.slip::backdrop{background:rgba(20,10,5,.72); backdrop-filter:blur(2px)}
           </div>
           <div class="viewport" id="viewport" tabindex="0" aria-label="Folio viewer. Drag to move, scroll or pinch to zoom." hidden>
             <canvas id="cv" width="10" height="10"></canvas>
+            <div id="cropBox" hidden style="position:absolute;border:2px dashed #e8c973;background:rgba(232,201,115,.15);pointer-events:none"></div>
           </div>
           <div class="viewer-tools" id="viewerTools" hidden>
             <button type="button" id="btnRotL" title="Rotate left" aria-label="Rotate left">⟲</button>
@@ -534,6 +535,9 @@ dialog.slip::backdrop{background:rgba(20,10,5,.72); backdrop-filter:blur(2px)}
             <label>Brightness <input type="range" id="adjBrightness" min="-50" max="50" step="1" value="0"></label>
             <label class="check"><input type="checkbox" id="adjAuto" checked> Stretch the tones</label>
             <label class="check"><input type="checkbox" id="adjGray"> Greyscale</label>
+            <label class="check"><input type="checkbox" id="adjSharp"> Sharpen the strokes</label>
+            <label>Straighten <input type="range" id="adjTilt" min="-15" max="15" step="0.5" value="0"> <output id="tiltRead">0°</output></label>
+            <div class="adjust-actions"><button class="quiet small" type="button" id="btnCrop">Crop to the text</button> <button class="quiet small" type="button" id="btnCropClear" hidden>Clear crop</button></div>
             <label class="check"><input type="checkbox" id="adjOriginal"> Show the original</label>
             <div class="adjust-actions"><button class="quiet small" type="button" id="btnAdjReset">Reset</button></div>
           </div>
@@ -609,6 +613,10 @@ dialog.slip::backdrop{background:rgba(20,10,5,.72); backdrop-filter:blur(2px)}
       <p class="help">“gemini-flash-latest” follows Google’s current Flash model. Use Find models to list what your key can use.</p>
     </div>
 
+    <label class="row" style="margin-top:10px"><span>Double-check the reading</span>
+      <span class="inline"><input type="checkbox" id="setVerify"> <small>Sends a second request that re-checks every line against the image. More accurate, but uses twice the free allowance.</small></span>
+    </label>
+
     <div id="setCompat" hidden>
       <label class="row"><span>Base URL</span><input type="url" id="setCompatBase" autocomplete="off" spellcheck="false" placeholder="https://openrouter.ai/api/v1"></label>
       <label class="row"><span>API key</span><input type="password" id="setCompatKey" autocomplete="off" spellcheck="false"></label>
@@ -678,7 +686,7 @@ const DEFAULT_SETTINGS = {
   provider:'gemini',
   geminiKey:'', model:'gemini-flash-latest',
   compatBase:'https://openrouter.ai/api/v1', compatKey:'', compatModel:'',
-  targetLang:'English', scriptHint:'auto', remember:true
+  targetLang:'English', scriptHint:'auto', remember:true, verify:true
 };
 
 /* ---------- errors ---------- */
@@ -708,6 +716,9 @@ function systemPrompt(targetLang){
     '6. "translation" is a faithful, readable translation of what you transcribed into ' + targetLang + '. Keep [?] and [\u2026] marks where they affect meaning. Separate verses or sentences with a line break.',
     '7. "identification": if you can tell which parva or adhy\u0101ya the passage is from, say so and say how sure you are. If you cannot, write "Unidentified".',
     '8. If the image is not a manuscript or nothing can be read, set "legible" to false, leave "lines" empty and explain in "notes".',
+    '9. Work slowly, one manuscript line at a time from top to bottom. Do not skip, merge or repeat lines. Count the visible lines first and return that many entries. Read each akshara (letter plus vowel sign plus conjunct) before moving on.',
+    '10. Take care with look-alike letters, conjuncts, vowel signs (matras), anusvara, visarga, avagraha and numerals. If two readings are possible, choose the one visible on the page, not the one that is more common in the epic.',
+    '11. "devanagari" and "iast" must be exact transliterations of "text" and of each other, letter for letter, with nothing added or dropped.',
     '',
     'Reply with ONE JSON object and nothing else (no markdown fences, no commentary), shaped exactly like this:',
     '{"legible":true,"script":"name of the script","language":"e.g. Sanskrit","layout":"short description of the folio layout","identification":"...",',
@@ -775,6 +786,80 @@ function normalizeResult(obj){
     translation: str(obj.translation),
     notes
   };
+}
+
+/* ---------- consistency check: Devanagari vs IAST ---------- */
+/* IAST-CHECK-START */
+const IAST_C = { kh:'ख', gh:'घ', ch:'छ', jh:'झ', 'ṭh':'ठ', 'ḍh':'ढ', th:'थ', dh:'ध', ph:'फ', bh:'भ',
+  k:'क', g:'ग', 'ṅ':'ङ', c:'च', j:'ज', 'ñ':'ञ', 'ṭ':'ट', 'ḍ':'ड', 'ṇ':'ण', t:'त', d:'द', n:'न', p:'प', b:'ब', m:'म',
+  y:'य', r:'र', l:'ल', v:'व', 'ś':'श', 'ṣ':'ष', s:'स', h:'ह', 'ḷ':'ळ' };
+const IAST_V = { ai:['ऐ','ै'], au:['औ','ौ'], a:['अ',''], 'ā':['आ','ा'], i:['इ','ि'], 'ī':['ई','ी'], u:['उ','ु'], 'ū':['ऊ','ू'],
+  'ṛ':['ऋ','ृ'], 'ṝ':['ॠ','ॄ'], e:['ए','े'], o:['ओ','ो'] };
+const IAST_MISC = { 'ṃ':'ं', 'ṁ':'ं', 'ḥ':'ः', "'":'ऽ', '’':'ऽ' };
+function iastToDeva(src){
+  const s = String(src || '').normalize('NFC').toLowerCase();
+  let out = '', i = 0, prevCons = false;
+  const vowelAt = k => { for (const len of [2, 1]) { const v = s.substr(k, len); if (IAST_V[v]) return [v, len]; } return null; };
+  while (i < s.length) {
+    let c = null, len = 0;
+    for (const l of [2, 1]) { const x = s.substr(i, l); if (IAST_C[x]) { c = x; len = l; break; } }
+    if (c) {
+      const nxt = vowelAt(i + len);
+      out += IAST_C[c];
+      if (nxt) { out += IAST_V[nxt[0]][1]; i += len + nxt[1]; prevCons = false; }
+      else { out += '\u094D'; i += len; prevCons = true; }
+      continue;
+    }
+    const v = vowelAt(i);
+    if (v) { out += prevCons ? (out = out.slice(0, -1), IAST_V[v[0]][1]) : IAST_V[v[0]][0]; i += v[1]; prevCons = false; continue; }
+    const ch = s[i];
+    if (IAST_MISC[ch]) out += IAST_MISC[ch];
+    else if (ch >= '0' && ch <= '9') out += String.fromCharCode(0x966 + (ch.charCodeAt(0) - 48));
+    else out += ch;
+    prevCons = false; i++;
+  }
+  return out;
+}
+function devaCore(t){
+  return String(t || '').normalize('NFC').replace(/\[\s*(?:\?|\u2026|\.\.\.)\s*\]/g, '')
+    .replace(/[\u200C\u200D\u093C]/g, '').replace(/\u0901/g, '\u0902').replace(/\u093D/g, '')
+    .replace(/[^\u0900-\u0963]/g, '');
+}
+function levenshtein(a, b){
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+/* 1 = identical, 0 = unrelated; null when there is nothing to compare */
+function translitAgreement(devanagari, iast){
+  const a = devaCore(devanagari), b = devaCore(iastToDeva(String(iast || '').replace(/\[\s*(?:\?|\u2026|\.\.\.)\s*\]/g, '')));
+  if (a.length < 3 || b.length < 3) return null;
+  return 1 - levenshtein(a, b) / Math.max(a.length, b.length);
+}
+/* IAST-CHECK-END */
+
+function crossCheck(result){
+  let flagged = 0;
+  for (const l of result.lines) {
+    const sim = translitAgreement(l.devanagari, l.iast);
+    l.agree = sim;
+    if (sim !== null && sim < 0.8) { flagged++; l.confidence = 'low'; l.mismatch = true; }
+  }
+  if (flagged) result.notes.push(flagged + (flagged === 1 ? ' line has' : ' lines have') + ' Devanagari and IAST that do not match each other, so they are marked low confidence. Check them against the folio.');
+  return result;
+}
+
+function verifyPrompt(draft){
+  return 'Here is a first-pass reading of the attached folio as JSON:\n' + JSON.stringify({
+    legible: draft.legible, script: draft.script, language: draft.language, layout: draft.layout, identification: draft.identification,
+    lines: draft.lines.map(l => ({ text: l.text, devanagari: l.devanagari, iast: l.iast, confidence: l.confidence })),
+    translation: draft.translation, notes: draft.notes
+  }) + '\n\nLook at the image again, line by line, and check every line against it. Correct any letter, conjunct, vowel sign, anusvara, visarga or numeral that does not match the image. Add lines that were missed and remove lines that are not on the folio. Keep [?] and [\u2026] marks honest. Make "devanagari", "iast" and "translation" match the corrected "text". Do not change the scribe\u2019s spelling towards the standard text. Return the full corrected JSON object in the same format and nothing else.';
 }
 
 /* ---------- HTTP ---------- */
@@ -905,8 +990,22 @@ async function readFolio({ imageDataUrl, settings, scriptHint, context, signal, 
       throw new ReadError('truncated', 'The reading was cut off because the folio holds a lot of text.');
     throw e;
   }
-  const result = normalizeResult(obj);
-  result.meta = { provider: settings.provider, model, targetLang, readAt: new Date().toISOString() };
+  let result = normalizeResult(obj);
+  let verified = false;
+  if (settings.verify !== false && result.legible && result.lines.length) {
+    try {
+      if (onStatus) onStatus('Checking each line against the folio\u2026');
+      const vText = verifyPrompt(result);
+      const out2 = await withRetry(() => settings.provider === 'compat'
+          ? callCompat({ base: settings.compatBase, apiKey: settings.compatKey, model, system, userText: vText, imageDataUrl, signal })
+          : callGemini({ apiKey: settings.geminiKey, model, system, userText: vText, imageDataUrl, json: true, signal }),
+        { signal, onStatus });
+      const second = normalizeResult(extractJson(out2.text));
+      if (second.lines.length >= Math.ceil(result.lines.length * 0.6)) { if (!second.translation) second.translation = result.translation; result = second; verified = true; }
+    } catch (e) { if (e && e.name === 'AbortError') throw e; /* keep the first reading */ }
+  }
+  crossCheck(result);
+  result.meta = { provider: settings.provider, model, targetLang, readAt: new Date().toISOString(), verified };
   return result;
 }
 
@@ -961,9 +1060,9 @@ function describeError(e){
 }
 
 /* ---------- image tone adjustment (works on RGBA bytes) ---------- */
-function isNeutral(adj){ return !adj.auto && !adj.gray && !(adj.contrast) && !(adj.brightness); }
+function isNeutral(adj){ return !adj.auto && !adj.gray && !adj.sharpen && !(adj.contrast) && !(adj.brightness); }
 
-function applyAdjustments(data, adj){
+function applyAdjustments(data, adj, width){
   const n = data.length;
   let lo = 0, hi = 255;
   if (adj.auto) {
@@ -986,6 +1085,19 @@ function applyAdjustments(data, adj){
       const g = lut[((data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000) | 0];
       data[i] = data[i + 1] = data[i + 2] = g;
     } else { data[i] = lut[data[i]]; data[i + 1] = lut[data[i + 1]]; data[i + 2] = lut[data[i + 2]]; }
+  }
+  if (adj.sharpen && width) sharpen(data, width);
+}
+
+/* unsharp-style 3x3 sharpen, blended at 70% so noise is not exaggerated */
+function sharpen(data, w){
+  const h = Math.floor(data.length / 4 / w), src = new Uint8ClampedArray(data), k = 0.7;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = (y * w + x) * 4;
+    for (let c = 0; c < 3; c++) {
+      const v = 5 * src[i + c] - src[i - 4 + c] - src[i + 4 + c] - src[i - w * 4 + c] - src[i + w * 4 + c];
+      data[i + c] = src[i + c] + k * (v - src[i + c]);
+    }
   }
 }
 
@@ -1023,7 +1135,7 @@ function toText(folio){
 globalThis.Core = {
   SCRIPTS, TARGET_LANGS, INDIC_TARGETS, DEFAULT_SETTINGS,
   ApiError, ReadError,
-  systemPrompt, userPrompt, extractJson, normalizeResult, parseRetryDelay,
+  systemPrompt, userPrompt, extractJson, normalizeResult, parseRetryDelay, iastToDeva, translitAgreement, crossCheck,
   readFolio, testConnection, listGeminiModels, describeError,
   applyAdjustments, isNeutral, tabText, toText,
   _setSleep(fn){ sleepImpl = fn; }
@@ -1059,7 +1171,7 @@ function h(tag, props, ...kids){
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-const MAX_SIDE = 2600;           // longest side sent to the model
+const MAX_SIDE = 3200;           // longest side sent to the model
 const SHELF_KEY = 'pathaka.shelf';
 const SETTINGS_KEY = 'pathaka.settings';
 
@@ -1070,7 +1182,7 @@ const state = {
   settings: loadSettings(), shelf: loadShelf()
 };
 const activeFolio = () => state.folios.find(f => f.id === state.activeId) || null;
-const DEFAULT_ADJ = () => ({ auto: true, gray: false, contrast: 20, brightness: 0 });
+const DEFAULT_ADJ = () => ({ auto: true, gray: false, contrast: 20, brightness: 0, sharpen: false });
 
 /* ---------- persistence ---------- */
 function loadSettings(){
@@ -1183,16 +1295,24 @@ function buildBase(folio){
   if (folio.base) return folio.base;
   const img = folio.img;
   const w = img.naturalWidth || img.width, h2 = img.naturalHeight || img.height;
-  const rot = ((folio.rotation % 360) + 360) % 360;
-  const swap = rot === 90 || rot === 270;
+  const ang = (((folio.rotation % 360) + 360) % 360) + (folio.tilt || 0);
+  const rad = ang * Math.PI / 180, cs = Math.abs(Math.cos(rad)), sn = Math.abs(Math.sin(rad));
   const k = Math.min(1, MAX_SIDE / Math.max(w, h2));
   const sw = Math.max(1, Math.round(w * k)), sh = Math.max(1, Math.round(h2 * k));
-  const c = document.createElement('canvas');
-  c.width = swap ? sh : sw; c.height = swap ? sw : sh;
+  const bw = Math.max(1, Math.round(sw * cs + sh * sn)), bh = Math.max(1, Math.round(sw * sn + sh * cs));
+  let c = document.createElement('canvas');
+  c.width = bw; c.height = bh;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-  ctx.translate(c.width / 2, c.height / 2); ctx.rotate(rot * Math.PI / 180);
+  ctx.translate(c.width / 2, c.height / 2); ctx.rotate(rad);
   ctx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
+  const cr = folio.crop;
+  if (cr) {
+    const x = Math.round(cr.x * bw), y = Math.round(cr.y * bh), cw = Math.max(1, Math.round(cr.w * bw)), ch = Math.max(1, Math.round(cr.h * bh));
+    const c2 = document.createElement('canvas'); c2.width = cw; c2.height = ch;
+    c2.getContext('2d').drawImage(c, x, y, cw, ch, 0, 0, cw, ch);
+    c = c2;
+  }
   folio.base = c;
   return c;
 }
@@ -1204,7 +1324,7 @@ function processedCanvas(folio){
   const ctx = c.getContext('2d'); ctx.drawImage(base, 0, 0);
   if (!Core.isNeutral(folio.adj)) {
     const id = ctx.getImageData(0, 0, c.width, c.height);
-    Core.applyAdjustments(id.data, folio.adj);
+    Core.applyAdjustments(id.data, folio.adj, c.width);
     ctx.putImageData(id, 0, 0);
   }
   return c;
@@ -1225,7 +1345,7 @@ function paint(refit){
     else {
       ctx.drawImage(base, 0, 0);
       const id = ctx.getImageData(0, 0, cv.width, cv.height);
-      Core.applyAdjustments(id.data, f.adj);
+      Core.applyAdjustments(id.data, f.adj, cv.width);
       ctx.putImageData(id, 0, 0);
     }
     if (refit || sizeChanged) fitView();
@@ -1390,9 +1510,10 @@ function renderLeft(){
 function syncAdjustUi(){
   const f = activeFolio(); if (!f) return;
   $('#adjContrast').value = f.adj.contrast; $('#adjBrightness').value = f.adj.brightness;
+  $('#adjTilt').value = f.tilt || 0; $('#tiltRead').textContent = (f.tilt || 0) + '\u00B0'; $('#adjSharp').checked = !!f.adj.sharpen; $('#btnCropClear').hidden = !f.crop;
   $('#adjAuto').checked = f.adj.auto; $('#adjGray').checked = f.adj.gray; $('#adjOriginal').checked = !!f.showOriginal;
   const off = f.restored;
-  for (const id of ['adjContrast', 'adjBrightness', 'adjAuto', 'adjGray', 'adjOriginal', 'btnAdjReset', 'btnRotL', 'btnRotR']) $('#' + id).disabled = off;
+  for (const id of ['adjContrast', 'adjBrightness', 'adjAuto', 'adjGray', 'adjOriginal', 'adjSharp', 'adjTilt', 'btnCrop', 'btnAdjReset', 'btnRotL', 'btnRotR']) $('#' + id).disabled = off;
 }
 
 function updateRibbons(f){
@@ -1546,15 +1667,34 @@ function wireControls(){
   $('#btnZoomIn').addEventListener('click', () => zoomCentre(1.25));
   $('#btnZoomOut').addEventListener('click', () => zoomCentre(1 / 1.25));
   $('#btnFit').addEventListener('click', fitView);
-  const rotate = d => { const f = activeFolio(); if (!f || f.restored) return; f.rotation = (f.rotation + d + 360) % 360; f.base = null; paint(true); renderLeft(); };
+  const rotate = d => { const f = activeFolio(); if (!f || f.restored) return; f.rotation = (f.rotation + d + 360) % 360; f.crop = null; f.base = null; paint(true); renderLeft(); syncAdjustUi(); };
   $('#btnRotL').addEventListener('click', () => rotate(-90));
   $('#btnRotR').addEventListener('click', () => rotate(90));
 
   /* tone adjustments */
   const adj = () => { const f = activeFolio(); if (!f) return; f.adj.contrast = +$('#adjContrast').value; f.adj.brightness = +$('#adjBrightness').value;
-    f.adj.auto = $('#adjAuto').checked; f.adj.gray = $('#adjGray').checked; f.showOriginal = $('#adjOriginal').checked; paint(false); };
-  for (const id of ['adjContrast', 'adjBrightness', 'adjAuto', 'adjGray', 'adjOriginal']) $('#' + id).addEventListener('input', adj);
-  $('#btnAdjReset').addEventListener('click', () => { const f = activeFolio(); if (!f) return; f.adj = DEFAULT_ADJ(); f.showOriginal = false; syncAdjustUi(); paint(false); });
+    f.adj.auto = $('#adjAuto').checked; f.adj.gray = $('#adjGray').checked; f.adj.sharpen = $('#adjSharp').checked; f.showOriginal = $('#adjOriginal').checked; paint(false); };
+  for (const id of ['adjContrast', 'adjBrightness', 'adjAuto', 'adjGray', 'adjSharp', 'adjOriginal']) $('#' + id).addEventListener('input', adj);
+  $('#adjTilt').addEventListener('input', () => { const f = activeFolio(); if (!f || f.restored) return; f.tilt = +$('#adjTilt').value; $('#tiltRead').textContent = f.tilt + '\u00B0'; f.crop = null; f.base = null; paint(true); syncAdjustUi(); });
+
+  /* crop: drag a rectangle over the folio */
+  let cropMode = false, cropStart = null; const cbox = $('#cropBox');
+  const setCropMode = on => { cropMode = on; viewport.style.cursor = on ? 'crosshair' : ''; $('#btnCrop').textContent = on ? 'Drag over the text\u2026' : 'Crop to the text'; if (!on) { cbox.hidden = true; cropStart = null; } };
+  $('#btnCrop').addEventListener('click', () => { const f = activeFolio(); if (!f || f.restored) return; setCropMode(!cropMode); });
+  $('#btnCropClear').addEventListener('click', () => { const f = activeFolio(); if (!f) return; f.crop = null; f.base = null; setCropMode(false); paint(true); syncAdjustUi(); });
+  const vp = e => { const r = viewport.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  viewport.addEventListener('pointerdown', e => { if (!cropMode) return; e.stopImmediatePropagation(); e.preventDefault(); viewport.setPointerCapture(e.pointerId); cropStart = vp(e); cbox.hidden = false; }, true);
+  viewport.addEventListener('pointermove', e => { if (!cropMode || !cropStart) return; e.stopImmediatePropagation(); const p = vp(e);
+    cbox.style.left = Math.min(p.x, cropStart.x) + 'px'; cbox.style.top = Math.min(p.y, cropStart.y) + 'px'; cbox.style.width = Math.abs(p.x - cropStart.x) + 'px'; cbox.style.height = Math.abs(p.y - cropStart.y) + 'px'; }, true);
+  viewport.addEventListener('pointerup', e => { if (!cropMode || !cropStart) return; e.stopImmediatePropagation(); const p = vp(e), f = activeFolio(), s = cropStart; setCropMode(false);
+    if (!f) return;
+    const toC = (px, py) => ({ x: (px - V.x) / V.z / cv.width, y: (py - V.y) / V.z / cv.height });
+    const a = toC(Math.min(p.x, s.x), Math.min(p.y, s.y)), b = toC(Math.max(p.x, s.x), Math.max(p.y, s.y));
+    const x0 = clamp(a.x, 0, 1), y0 = clamp(a.y, 0, 1), x1 = clamp(b.x, 0, 1), y1 = clamp(b.y, 0, 1);
+    if (x1 - x0 < 0.03 || y1 - y0 < 0.03) return;
+    f.crop = f.crop ? { x: f.crop.x + x0 * f.crop.w, y: f.crop.y + y0 * f.crop.h, w: (x1 - x0) * f.crop.w, h: (y1 - y0) * f.crop.h } : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    f.base = null; paint(true); renderLeft(); syncAdjustUi(); }, true);
+  $('#btnAdjReset').addEventListener('click', () => { const f = activeFolio(); if (!f) return; f.adj = DEFAULT_ADJ(); f.showOriginal = false; f.tilt = 0; f.crop = null; f.base = null; syncAdjustUi(); paint(true); });
 
   /* script + context */
   const sel = $('#selScript');
@@ -1608,7 +1748,7 @@ function openSettings(message){
   document.querySelector('input[name=provider][value=' + (s.provider === 'compat' ? 'compat' : 'gemini') + ']').checked = true;
   $('#setGeminiKey').value = s.geminiKey; $('#setGeminiModel').value = s.model;
   $('#setCompatBase').value = s.compatBase; $('#setCompatKey').value = s.compatKey; $('#setCompatModel').value = s.compatModel;
-  $('#setLang').value = s.targetLang; $('#setRemember').checked = !!s.remember;
+  $('#setLang').value = s.targetLang; $('#setRemember').checked = !!s.remember; $('#setVerify').checked = s.verify !== false;
   $('#setGeminiKey').type = 'password'; $('#btnShowKey').textContent = 'Show';
   setProviderUi(); setStatus(message || '', message ? 'bad' : '');
   if (!dlg.open) dlg.showModal();
@@ -1623,7 +1763,7 @@ function readSettingsForm(){
     provider: document.querySelector('input[name=provider]:checked').value,
     geminiKey: $('#setGeminiKey').value.trim(), model: $('#setGeminiModel').value.trim() || Core.DEFAULT_SETTINGS.model,
     compatBase: $('#setCompatBase').value.trim(), compatKey: $('#setCompatKey').value.trim(), compatModel: $('#setCompatModel').value.trim(),
-    targetLang: $('#setLang').value, remember: $('#setRemember').checked
+    targetLang: $('#setLang').value, remember: $('#setRemember').checked, verify: $('#setVerify').checked
   });
 }
 function wireSettings(){
