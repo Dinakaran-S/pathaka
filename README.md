@@ -34,6 +34,8 @@ The **Progress** page (after login) shows your stats and a leaderboard of accoun
 In the Folio Reader's Scribe's desk choose "OpenAI-compatible", Base URL `http://localhost:8787/v1`, API key = `PROXY_TOKEN`, model e.g. `gemini-flash-latest`.
 Reading accuracy: the reader asks the model to re-check each line against the image (a second request, switchable in Scribe's desk), and flags lines whose Devanagari and IAST disagree as low confidence.
 
+Image tools in the Folio Reader (under "Adjust the light"): straighten (-15 to +15 degrees), sharpen the strokes, and crop to the text. Cropping tightly around the text and straightening the lines noticeably helps the model read faint or crowded folios.
+
 Never commit `.env`; `ALLOWED_ORIGIN` must match the origin serving `index.html`. For production use HTTPS and rate limiting.
 
 ## Digital books

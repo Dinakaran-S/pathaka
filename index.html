@@ -516,6 +516,7 @@ dialog.slip::backdrop{background:rgba(20,10,5,.72); backdrop-filter:blur(2px)}
           </div>
           <div class="viewport" id="viewport" tabindex="0" aria-label="Folio viewer. Drag to move, scroll or pinch to zoom." hidden>
             <canvas id="cv" width="10" height="10"></canvas>
+            <div id="cropBox" hidden style="position:absolute;border:2px dashed #e8c973;background:rgba(232,201,115,.15);pointer-events:none"></div>
           </div>
           <div class="viewer-tools" id="viewerTools" hidden>
             <button type="button" id="btnRotL" title="Rotate left" aria-label="Rotate left">⟲</button>
@@ -534,6 +535,9 @@ dialog.slip::backdrop{background:rgba(20,10,5,.72); backdrop-filter:blur(2px)}
             <label>Brightness <input type="range" id="adjBrightness" min="-50" max="50" step="1" value="0"></label>
             <label class="check"><input type="checkbox" id="adjAuto" checked> Stretch the tones</label>
             <label class="check"><input type="checkbox" id="adjGray"> Greyscale</label>
+            <label class="check"><input type="checkbox" id="adjSharp"> Sharpen the strokes</label>
+            <label>Straighten <input type="range" id="adjTilt" min="-15" max="15" step="0.5" value="0"> <output id="tiltRead">0°</output></label>
+            <div class="adjust-actions"><button class="quiet small" type="button" id="btnCrop">Crop to the text</button> <button class="quiet small" type="button" id="btnCropClear" hidden>Clear crop</button></div>
             <label class="check"><input type="checkbox" id="adjOriginal"> Show the original</label>
             <div class="adjust-actions"><button class="quiet small" type="button" id="btnAdjReset">Reset</button></div>
           </div>
@@ -1056,9 +1060,9 @@ function describeError(e){
 }
 
 /* ---------- image tone adjustment (works on RGBA bytes) ---------- */
-function isNeutral(adj){ return !adj.auto && !adj.gray && !(adj.contrast) && !(adj.brightness); }
+function isNeutral(adj){ return !adj.auto && !adj.gray && !adj.sharpen && !(adj.contrast) && !(adj.brightness); }
 
-function applyAdjustments(data, adj){
+function applyAdjustments(data, adj, width){
   const n = data.length;
   let lo = 0, hi = 255;
   if (adj.auto) {
@@ -1081,6 +1085,19 @@ function applyAdjustments(data, adj){
       const g = lut[((data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000) | 0];
       data[i] = data[i + 1] = data[i + 2] = g;
     } else { data[i] = lut[data[i]]; data[i + 1] = lut[data[i + 1]]; data[i + 2] = lut[data[i + 2]]; }
+  }
+  if (adj.sharpen && width) sharpen(data, width);
+}
+
+/* unsharp-style 3x3 sharpen, blended at 70% so noise is not exaggerated */
+function sharpen(data, w){
+  const h = Math.floor(data.length / 4 / w), src = new Uint8ClampedArray(data), k = 0.7;
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = (y * w + x) * 4;
+    for (let c = 0; c < 3; c++) {
+      const v = 5 * src[i + c] - src[i - 4 + c] - src[i + 4 + c] - src[i - w * 4 + c] - src[i + w * 4 + c];
+      data[i + c] = src[i + c] + k * (v - src[i + c]);
+    }
   }
 }
 
@@ -1165,7 +1182,7 @@ const state = {
   settings: loadSettings(), shelf: loadShelf()
 };
 const activeFolio = () => state.folios.find(f => f.id === state.activeId) || null;
-const DEFAULT_ADJ = () => ({ auto: true, gray: false, contrast: 20, brightness: 0 });
+const DEFAULT_ADJ = () => ({ auto: true, gray: false, contrast: 20, brightness: 0, sharpen: false });
 
 /* ---------- persistence ---------- */
 function loadSettings(){
@@ -1278,16 +1295,24 @@ function buildBase(folio){
   if (folio.base) return folio.base;
   const img = folio.img;
   const w = img.naturalWidth || img.width, h2 = img.naturalHeight || img.height;
-  const rot = ((folio.rotation % 360) + 360) % 360;
-  const swap = rot === 90 || rot === 270;
+  const ang = (((folio.rotation % 360) + 360) % 360) + (folio.tilt || 0);
+  const rad = ang * Math.PI / 180, cs = Math.abs(Math.cos(rad)), sn = Math.abs(Math.sin(rad));
   const k = Math.min(1, MAX_SIDE / Math.max(w, h2));
   const sw = Math.max(1, Math.round(w * k)), sh = Math.max(1, Math.round(h2 * k));
-  const c = document.createElement('canvas');
-  c.width = swap ? sh : sw; c.height = swap ? sw : sh;
+  const bw = Math.max(1, Math.round(sw * cs + sh * sn)), bh = Math.max(1, Math.round(sw * sn + sh * cs));
+  let c = document.createElement('canvas');
+  c.width = bw; c.height = bh;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
-  ctx.translate(c.width / 2, c.height / 2); ctx.rotate(rot * Math.PI / 180);
+  ctx.translate(c.width / 2, c.height / 2); ctx.rotate(rad);
   ctx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
+  const cr = folio.crop;
+  if (cr) {
+    const x = Math.round(cr.x * bw), y = Math.round(cr.y * bh), cw = Math.max(1, Math.round(cr.w * bw)), ch = Math.max(1, Math.round(cr.h * bh));
+    const c2 = document.createElement('canvas'); c2.width = cw; c2.height = ch;
+    c2.getContext('2d').drawImage(c, x, y, cw, ch, 0, 0, cw, ch);
+    c = c2;
+  }
   folio.base = c;
   return c;
 }
@@ -1299,7 +1324,7 @@ function processedCanvas(folio){
   const ctx = c.getContext('2d'); ctx.drawImage(base, 0, 0);
   if (!Core.isNeutral(folio.adj)) {
     const id = ctx.getImageData(0, 0, c.width, c.height);
-    Core.applyAdjustments(id.data, folio.adj);
+    Core.applyAdjustments(id.data, folio.adj, c.width);
     ctx.putImageData(id, 0, 0);
   }
   return c;
@@ -1320,7 +1345,7 @@ function paint(refit){
     else {
       ctx.drawImage(base, 0, 0);
       const id = ctx.getImageData(0, 0, cv.width, cv.height);
-      Core.applyAdjustments(id.data, f.adj);
+      Core.applyAdjustments(id.data, f.adj, cv.width);
       ctx.putImageData(id, 0, 0);
     }
     if (refit || sizeChanged) fitView();
@@ -1485,9 +1510,10 @@ function renderLeft(){
 function syncAdjustUi(){
   const f = activeFolio(); if (!f) return;
   $('#adjContrast').value = f.adj.contrast; $('#adjBrightness').value = f.adj.brightness;
+  $('#adjTilt').value = f.tilt || 0; $('#tiltRead').textContent = (f.tilt || 0) + '\u00B0'; $('#adjSharp').checked = !!f.adj.sharpen; $('#btnCropClear').hidden = !f.crop;
   $('#adjAuto').checked = f.adj.auto; $('#adjGray').checked = f.adj.gray; $('#adjOriginal').checked = !!f.showOriginal;
   const off = f.restored;
-  for (const id of ['adjContrast', 'adjBrightness', 'adjAuto', 'adjGray', 'adjOriginal', 'btnAdjReset', 'btnRotL', 'btnRotR']) $('#' + id).disabled = off;
+  for (const id of ['adjContrast', 'adjBrightness', 'adjAuto', 'adjGray', 'adjOriginal', 'adjSharp', 'adjTilt', 'btnCrop', 'btnAdjReset', 'btnRotL', 'btnRotR']) $('#' + id).disabled = off;
 }
 
 function updateRibbons(f){
@@ -1641,15 +1667,34 @@ function wireControls(){
   $('#btnZoomIn').addEventListener('click', () => zoomCentre(1.25));
   $('#btnZoomOut').addEventListener('click', () => zoomCentre(1 / 1.25));
   $('#btnFit').addEventListener('click', fitView);
-  const rotate = d => { const f = activeFolio(); if (!f || f.restored) return; f.rotation = (f.rotation + d + 360) % 360; f.base = null; paint(true); renderLeft(); };
+  const rotate = d => { const f = activeFolio(); if (!f || f.restored) return; f.rotation = (f.rotation + d + 360) % 360; f.crop = null; f.base = null; paint(true); renderLeft(); syncAdjustUi(); };
   $('#btnRotL').addEventListener('click', () => rotate(-90));
   $('#btnRotR').addEventListener('click', () => rotate(90));
 
   /* tone adjustments */
   const adj = () => { const f = activeFolio(); if (!f) return; f.adj.contrast = +$('#adjContrast').value; f.adj.brightness = +$('#adjBrightness').value;
-    f.adj.auto = $('#adjAuto').checked; f.adj.gray = $('#adjGray').checked; f.showOriginal = $('#adjOriginal').checked; paint(false); };
-  for (const id of ['adjContrast', 'adjBrightness', 'adjAuto', 'adjGray', 'adjOriginal']) $('#' + id).addEventListener('input', adj);
-  $('#btnAdjReset').addEventListener('click', () => { const f = activeFolio(); if (!f) return; f.adj = DEFAULT_ADJ(); f.showOriginal = false; syncAdjustUi(); paint(false); });
+    f.adj.auto = $('#adjAuto').checked; f.adj.gray = $('#adjGray').checked; f.adj.sharpen = $('#adjSharp').checked; f.showOriginal = $('#adjOriginal').checked; paint(false); };
+  for (const id of ['adjContrast', 'adjBrightness', 'adjAuto', 'adjGray', 'adjSharp', 'adjOriginal']) $('#' + id).addEventListener('input', adj);
+  $('#adjTilt').addEventListener('input', () => { const f = activeFolio(); if (!f || f.restored) return; f.tilt = +$('#adjTilt').value; $('#tiltRead').textContent = f.tilt + '\u00B0'; f.crop = null; f.base = null; paint(true); syncAdjustUi(); });
+
+  /* crop: drag a rectangle over the folio */
+  let cropMode = false, cropStart = null; const cbox = $('#cropBox');
+  const setCropMode = on => { cropMode = on; viewport.style.cursor = on ? 'crosshair' : ''; $('#btnCrop').textContent = on ? 'Drag over the text\u2026' : 'Crop to the text'; if (!on) { cbox.hidden = true; cropStart = null; } };
+  $('#btnCrop').addEventListener('click', () => { const f = activeFolio(); if (!f || f.restored) return; setCropMode(!cropMode); });
+  $('#btnCropClear').addEventListener('click', () => { const f = activeFolio(); if (!f) return; f.crop = null; f.base = null; setCropMode(false); paint(true); syncAdjustUi(); });
+  const vp = e => { const r = viewport.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  viewport.addEventListener('pointerdown', e => { if (!cropMode) return; e.stopImmediatePropagation(); e.preventDefault(); viewport.setPointerCapture(e.pointerId); cropStart = vp(e); cbox.hidden = false; }, true);
+  viewport.addEventListener('pointermove', e => { if (!cropMode || !cropStart) return; e.stopImmediatePropagation(); const p = vp(e);
+    cbox.style.left = Math.min(p.x, cropStart.x) + 'px'; cbox.style.top = Math.min(p.y, cropStart.y) + 'px'; cbox.style.width = Math.abs(p.x - cropStart.x) + 'px'; cbox.style.height = Math.abs(p.y - cropStart.y) + 'px'; }, true);
+  viewport.addEventListener('pointerup', e => { if (!cropMode || !cropStart) return; e.stopImmediatePropagation(); const p = vp(e), f = activeFolio(), s = cropStart; setCropMode(false);
+    if (!f) return;
+    const toC = (px, py) => ({ x: (px - V.x) / V.z / cv.width, y: (py - V.y) / V.z / cv.height });
+    const a = toC(Math.min(p.x, s.x), Math.min(p.y, s.y)), b = toC(Math.max(p.x, s.x), Math.max(p.y, s.y));
+    const x0 = clamp(a.x, 0, 1), y0 = clamp(a.y, 0, 1), x1 = clamp(b.x, 0, 1), y1 = clamp(b.y, 0, 1);
+    if (x1 - x0 < 0.03 || y1 - y0 < 0.03) return;
+    f.crop = f.crop ? { x: f.crop.x + x0 * f.crop.w, y: f.crop.y + y0 * f.crop.h, w: (x1 - x0) * f.crop.w, h: (y1 - y0) * f.crop.h } : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    f.base = null; paint(true); renderLeft(); syncAdjustUi(); }, true);
+  $('#btnAdjReset').addEventListener('click', () => { const f = activeFolio(); if (!f) return; f.adj = DEFAULT_ADJ(); f.showOriginal = false; f.tilt = 0; f.crop = null; f.base = null; syncAdjustUi(); paint(true); });
 
   /* script + context */
   const sel = $('#selScript');
