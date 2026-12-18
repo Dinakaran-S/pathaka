@@ -17,6 +17,11 @@ Read retold folios with a narrator, meet the characters, follow the timeline, ta
 ## Run the site
 Open `index.html`, or serve it (needed for offline/PWA mode): `npx serve -l 8080 .`
 
+## Narration voices (Hindi, Tamil, Telugu)
+The narrator uses the device's own voices first. If the device has none for a language (common for Tamil and Telugu) it falls back to an online voice.
+- Best fix: install the language voice in your OS speech settings (Windows: Settings > Time & language > Speech), or use Microsoft Edge, which ships natural Hindi, Tamil and Telugu voices.
+- Google's online voice rejects the Range header that browsers send with audio, so the online fallback can fail. `sw.js` works around this on https/localhost (best effort), and `server/server.js` has a `/tts` endpoint that always works: run the server, then set `ttsUrl: "https://your-server/tts"` in `CLOUD` at the top of `js/app.js`.
+
 ## Internet Archive
 The **Archive** page searches archive.org (public API, no key needed) for free Mahabharata and Ramayana books and manuscripts and opens them in archive.org's embedded reader. Items belong to their owners; check each licence.
 
