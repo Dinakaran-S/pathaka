@@ -28,6 +28,8 @@ The **Progress** page (after login) shows your stats and a leaderboard of accoun
     export $(grep -v '^#' .env | xargs) && node server.js     # Node 18+
 
 In the Folio Reader's Scribe's desk choose "OpenAI-compatible", Base URL `http://localhost:8787/v1`, API key = `PROXY_TOKEN`, model e.g. `gemini-flash-latest`.
+Reading accuracy: the reader asks the model to re-check each line against the image (a second request, switchable in Scribe's desk), and flags lines whose Devanagari and IAST disagree as low confidence.
+
 Never commit `.env`; `ALLOWED_ORIGIN` must match the origin serving `index.html`. For production use HTTPS and rate limiting.
 
 ## Digital books

@@ -609,6 +609,10 @@ dialog.slip::backdrop{background:rgba(20,10,5,.72); backdrop-filter:blur(2px)}
       <p class="help">“gemini-flash-latest” follows Google’s current Flash model. Use Find models to list what your key can use.</p>
     </div>
 
+    <label class="row" style="margin-top:10px"><span>Double-check the reading</span>
+      <span class="inline"><input type="checkbox" id="setVerify"> <small>Sends a second request that re-checks every line against the image. More accurate, but uses twice the free allowance.</small></span>
+    </label>
+
     <div id="setCompat" hidden>
       <label class="row"><span>Base URL</span><input type="url" id="setCompatBase" autocomplete="off" spellcheck="false" placeholder="https://openrouter.ai/api/v1"></label>
       <label class="row"><span>API key</span><input type="password" id="setCompatKey" autocomplete="off" spellcheck="false"></label>
@@ -678,7 +682,7 @@ const DEFAULT_SETTINGS = {
   provider:'gemini',
   geminiKey:'', model:'gemini-flash-latest',
   compatBase:'https://openrouter.ai/api/v1', compatKey:'', compatModel:'',
-  targetLang:'English', scriptHint:'auto', remember:true
+  targetLang:'English', scriptHint:'auto', remember:true, verify:true
 };
 
 /* ---------- errors ---------- */
@@ -708,6 +712,9 @@ function systemPrompt(targetLang){
     '6. "translation" is a faithful, readable translation of what you transcribed into ' + targetLang + '. Keep [?] and [\u2026] marks where they affect meaning. Separate verses or sentences with a line break.',
     '7. "identification": if you can tell which parva or adhy\u0101ya the passage is from, say so and say how sure you are. If you cannot, write "Unidentified".',
     '8. If the image is not a manuscript or nothing can be read, set "legible" to false, leave "lines" empty and explain in "notes".',
+    '9. Work slowly, one manuscript line at a time from top to bottom. Do not skip, merge or repeat lines. Count the visible lines first and return that many entries. Read each akshara (letter plus vowel sign plus conjunct) before moving on.',
+    '10. Take care with look-alike letters, conjuncts, vowel signs (matras), anusvara, visarga, avagraha and numerals. If two readings are possible, choose the one visible on the page, not the one that is more common in the epic.',
+    '11. "devanagari" and "iast" must be exact transliterations of "text" and of each other, letter for letter, with nothing added or dropped.',
     '',
     'Reply with ONE JSON object and nothing else (no markdown fences, no commentary), shaped exactly like this:',
     '{"legible":true,"script":"name of the script","language":"e.g. Sanskrit","layout":"short description of the folio layout","identification":"...",',
@@ -775,6 +782,80 @@ function normalizeResult(obj){
     translation: str(obj.translation),
     notes
   };
+}
+
+/* ---------- consistency check: Devanagari vs IAST ---------- */
+/* IAST-CHECK-START */
+const IAST_C = { kh:'ख', gh:'घ', ch:'छ', jh:'झ', 'ṭh':'ठ', 'ḍh':'ढ', th:'थ', dh:'ध', ph:'फ', bh:'भ',
+  k:'क', g:'ग', 'ṅ':'ङ', c:'च', j:'ज', 'ñ':'ञ', 'ṭ':'ट', 'ḍ':'ड', 'ṇ':'ण', t:'त', d:'द', n:'न', p:'प', b:'ब', m:'म',
+  y:'य', r:'र', l:'ल', v:'व', 'ś':'श', 'ṣ':'ष', s:'स', h:'ह', 'ḷ':'ळ' };
+const IAST_V = { ai:['ऐ','ै'], au:['औ','ौ'], a:['अ',''], 'ā':['आ','ा'], i:['इ','ि'], 'ī':['ई','ी'], u:['उ','ु'], 'ū':['ऊ','ू'],
+  'ṛ':['ऋ','ृ'], 'ṝ':['ॠ','ॄ'], e:['ए','े'], o:['ओ','ो'] };
+const IAST_MISC = { 'ṃ':'ं', 'ṁ':'ं', 'ḥ':'ः', "'":'ऽ', '’':'ऽ' };
+function iastToDeva(src){
+  const s = String(src || '').normalize('NFC').toLowerCase();
+  let out = '', i = 0, prevCons = false;
+  const vowelAt = k => { for (const len of [2, 1]) { const v = s.substr(k, len); if (IAST_V[v]) return [v, len]; } return null; };
+  while (i < s.length) {
+    let c = null, len = 0;
+    for (const l of [2, 1]) { const x = s.substr(i, l); if (IAST_C[x]) { c = x; len = l; break; } }
+    if (c) {
+      const nxt = vowelAt(i + len);
+      out += IAST_C[c];
+      if (nxt) { out += IAST_V[nxt[0]][1]; i += len + nxt[1]; prevCons = false; }
+      else { out += '\u094D'; i += len; prevCons = true; }
+      continue;
+    }
+    const v = vowelAt(i);
+    if (v) { out += prevCons ? (out = out.slice(0, -1), IAST_V[v[0]][1]) : IAST_V[v[0]][0]; i += v[1]; prevCons = false; continue; }
+    const ch = s[i];
+    if (IAST_MISC[ch]) out += IAST_MISC[ch];
+    else if (ch >= '0' && ch <= '9') out += String.fromCharCode(0x966 + (ch.charCodeAt(0) - 48));
+    else out += ch;
+    prevCons = false; i++;
+  }
+  return out;
+}
+function devaCore(t){
+  return String(t || '').normalize('NFC').replace(/\[\s*(?:\?|\u2026|\.\.\.)\s*\]/g, '')
+    .replace(/[\u200C\u200D\u093C]/g, '').replace(/\u0901/g, '\u0902').replace(/\u093D/g, '')
+    .replace(/[^\u0900-\u0963]/g, '');
+}
+function levenshtein(a, b){
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+/* 1 = identical, 0 = unrelated; null when there is nothing to compare */
+function translitAgreement(devanagari, iast){
+  const a = devaCore(devanagari), b = devaCore(iastToDeva(String(iast || '').replace(/\[\s*(?:\?|\u2026|\.\.\.)\s*\]/g, '')));
+  if (a.length < 3 || b.length < 3) return null;
+  return 1 - levenshtein(a, b) / Math.max(a.length, b.length);
+}
+/* IAST-CHECK-END */
+
+function crossCheck(result){
+  let flagged = 0;
+  for (const l of result.lines) {
+    const sim = translitAgreement(l.devanagari, l.iast);
+    l.agree = sim;
+    if (sim !== null && sim < 0.8) { flagged++; l.confidence = 'low'; l.mismatch = true; }
+  }
+  if (flagged) result.notes.push(flagged + (flagged === 1 ? ' line has' : ' lines have') + ' Devanagari and IAST that do not match each other, so they are marked low confidence. Check them against the folio.');
+  return result;
+}
+
+function verifyPrompt(draft){
+  return 'Here is a first-pass reading of the attached folio as JSON:\n' + JSON.stringify({
+    legible: draft.legible, script: draft.script, language: draft.language, layout: draft.layout, identification: draft.identification,
+    lines: draft.lines.map(l => ({ text: l.text, devanagari: l.devanagari, iast: l.iast, confidence: l.confidence })),
+    translation: draft.translation, notes: draft.notes
+  }) + '\n\nLook at the image again, line by line, and check every line against it. Correct any letter, conjunct, vowel sign, anusvara, visarga or numeral that does not match the image. Add lines that were missed and remove lines that are not on the folio. Keep [?] and [\u2026] marks honest. Make "devanagari", "iast" and "translation" match the corrected "text". Do not change the scribe\u2019s spelling towards the standard text. Return the full corrected JSON object in the same format and nothing else.';
 }
 
 /* ---------- HTTP ---------- */
@@ -905,8 +986,22 @@ async function readFolio({ imageDataUrl, settings, scriptHint, context, signal, 
       throw new ReadError('truncated', 'The reading was cut off because the folio holds a lot of text.');
     throw e;
   }
-  const result = normalizeResult(obj);
-  result.meta = { provider: settings.provider, model, targetLang, readAt: new Date().toISOString() };
+  let result = normalizeResult(obj);
+  let verified = false;
+  if (settings.verify !== false && result.legible && result.lines.length) {
+    try {
+      if (onStatus) onStatus('Checking each line against the folio\u2026');
+      const vText = verifyPrompt(result);
+      const out2 = await withRetry(() => settings.provider === 'compat'
+          ? callCompat({ base: settings.compatBase, apiKey: settings.compatKey, model, system, userText: vText, imageDataUrl, signal })
+          : callGemini({ apiKey: settings.geminiKey, model, system, userText: vText, imageDataUrl, json: true, signal }),
+        { signal, onStatus });
+      const second = normalizeResult(extractJson(out2.text));
+      if (second.lines.length >= Math.ceil(result.lines.length * 0.6)) { if (!second.translation) second.translation = result.translation; result = second; verified = true; }
+    } catch (e) { if (e && e.name === 'AbortError') throw e; /* keep the first reading */ }
+  }
+  crossCheck(result);
+  result.meta = { provider: settings.provider, model, targetLang, readAt: new Date().toISOString(), verified };
   return result;
 }
 
@@ -1023,7 +1118,7 @@ function toText(folio){
 globalThis.Core = {
   SCRIPTS, TARGET_LANGS, INDIC_TARGETS, DEFAULT_SETTINGS,
   ApiError, ReadError,
-  systemPrompt, userPrompt, extractJson, normalizeResult, parseRetryDelay,
+  systemPrompt, userPrompt, extractJson, normalizeResult, parseRetryDelay, iastToDeva, translitAgreement, crossCheck,
   readFolio, testConnection, listGeminiModels, describeError,
   applyAdjustments, isNeutral, tabText, toText,
   _setSleep(fn){ sleepImpl = fn; }
@@ -1059,7 +1154,7 @@ function h(tag, props, ...kids){
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-const MAX_SIDE = 2600;           // longest side sent to the model
+const MAX_SIDE = 3200;           // longest side sent to the model
 const SHELF_KEY = 'pathaka.shelf';
 const SETTINGS_KEY = 'pathaka.settings';
 
@@ -1608,7 +1703,7 @@ function openSettings(message){
   document.querySelector('input[name=provider][value=' + (s.provider === 'compat' ? 'compat' : 'gemini') + ']').checked = true;
   $('#setGeminiKey').value = s.geminiKey; $('#setGeminiModel').value = s.model;
   $('#setCompatBase').value = s.compatBase; $('#setCompatKey').value = s.compatKey; $('#setCompatModel').value = s.compatModel;
-  $('#setLang').value = s.targetLang; $('#setRemember').checked = !!s.remember;
+  $('#setLang').value = s.targetLang; $('#setRemember').checked = !!s.remember; $('#setVerify').checked = s.verify !== false;
   $('#setGeminiKey').type = 'password'; $('#btnShowKey').textContent = 'Show';
   setProviderUi(); setStatus(message || '', message ? 'bad' : '');
   if (!dlg.open) dlg.showModal();
@@ -1623,7 +1718,7 @@ function readSettingsForm(){
     provider: document.querySelector('input[name=provider]:checked').value,
     geminiKey: $('#setGeminiKey').value.trim(), model: $('#setGeminiModel').value.trim() || Core.DEFAULT_SETTINGS.model,
     compatBase: $('#setCompatBase').value.trim(), compatKey: $('#setCompatKey').value.trim(), compatModel: $('#setCompatModel').value.trim(),
-    targetLang: $('#setLang').value, remember: $('#setRemember').checked
+    targetLang: $('#setLang').value, remember: $('#setRemember').checked, verify: $('#setVerify').checked
   });
 }
 function wireSettings(){
