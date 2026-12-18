@@ -1,23 +1,34 @@
-# Pāṭhaka upgrade
+# Pāṭhaka — Mahābhārata & Rāmāyaṇa manuscript reader
+
+Read retold folios with a narrator, meet the characters, follow the timeline, take a quiz and read AI-transcribed manuscript pages in English, Hindi, Tamil and Telugu.
+
+## Project layout
+| Path | Purpose |
+|---|---|
+| `index.html` | Page shell and the embedded Folio Reader template |
+| `css/main.css`, `css/ambience.css` | Styles (manuscript theme, responsive layout, ambience) |
+| `js/app.js` | App logic: i18n strings, characters, timeline, quiz, accounts, routing, progress page |
+| `js/ambience.js` | Background scene and sound |
+| `manifest.webmanifest`, `sw.js`, `icon.svg` | PWA: installable, app shell works offline |
+| `books/` | Digital book PDFs |
+| `server/` | Optional Gemini proxy for the Folio Reader |
 
 ## Run the site
-Open `index.html` directly, or serve it: `npx serve -l 8080 .`
+Open `index.html`, or serve it (needed for offline/PWA mode): `npx serve -l 8080 .`
+
+## Accounts and scores
+By default accounts and scores are stored in the browser (passwords hashed with PBKDF2). To use Supabase, fill `CLOUD.url` and `CLOUD.anonKey` at the top of `js/app.js`.
+The **Progress** page (after login) shows your stats and a leaderboard of accounts in this browser.
 
 ## Folio Reader backend (optional, recommended)
-The original project has NO backend: the Folio Reader called Gemini straight from the browser with a key pasted by the user.
-`server/` is a small proxy that keeps the key on the server.
+`server/` is a small proxy that keeps the Gemini key on the server.
 
     cd server
-    cp .env.example .env      # then edit: GEMINI_API_KEY, PROXY_TOKEN, ALLOWED_ORIGIN
+    cp .env.example .env      # edit: GEMINI_API_KEY, PROXY_TOKEN, ALLOWED_ORIGIN
     export $(grep -v '^#' .env | xargs) && node server.js     # Node 18+
 
-In the Folio Reader, open Scribe's desk, choose "OpenAI-compatible", then:
-- Base URL: `http://localhost:8787/v1` (your deployed URL in production)
-- API key: the value of PROXY_TOKEN (this is an access token, not your Gemini key)
-- Model: e.g. `gemini-flash-latest`
-
-Never commit `.env`. ALLOWED_ORIGIN must match the exact origin that serves index.html (CORS).
-For production, serve the proxy over HTTPS and add rate limiting.
+In the Folio Reader's Scribe's desk choose "OpenAI-compatible", Base URL `http://localhost:8787/v1`, API key = `PROXY_TOKEN`, model e.g. `gemini-flash-latest`.
+Never commit `.env`; `ALLOWED_ORIGIN` must match the origin serving `index.html`. For production use HTTPS and rate limiting.
 
 ## Digital books
-Nav → Book (follows the ITIHASA selection). Progress, bookmarks, font size and theme are saved per epic in localStorage.
+Nav → Book. Progress, bookmarks, font size and theme are saved per epic in localStorage.

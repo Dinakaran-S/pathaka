@@ -1,0 +1,120 @@
+/* ===== Ambience: shared polish (shell + embedded reader) ===== */
+@keyframes amb-shine{from{background-position:220% 0}to{background-position:-120% 0}}
+@keyframes amb-sweep{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+@keyframes amb-glow{0%,100%{text-shadow:0 0 6px rgba(232,201,115,.25)}50%{text-shadow:0 0 18px rgba(255,214,120,.85),0 0 34px rgba(255,170,60,.35)}}
+.brand h1>span:first-child{
+  background:linear-gradient(100deg,var(--desk-head,#e8c973) 28%,#fff6cf 46%,var(--desk-head,#e8c973) 64%);
+  background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.28));animation:amb-shine 9s linear infinite;
+}
+.brand .deva{animation:amb-glow 5.5s ease-in-out infinite}
+.brass,.seal,.nav-link{position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .25s ease,background .25s ease}
+.brass::after,.seal::after,.nav-link::after{
+  content:"";position:absolute;inset:0;pointer-events:none;transform:translateX(-130%);
+  background:linear-gradient(100deg,transparent 32%,rgba(255,255,255,.5) 50%,transparent 68%);
+}
+.brass:hover::after,.seal:hover::after,.nav-link:hover::after{animation:amb-sweep .8s ease}
+.brass:hover:not(:disabled),.seal:hover:not(:disabled),.nav-link:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 14px rgba(0,0,0,.4),0 0 14px rgba(232,201,115,.35)}
+@keyframes amb-rise{from{opacity:0;transform:perspective(1800px) translateY(28px) rotateX(5deg)}to{opacity:1;transform:none}}
+@keyframes amb-unfold{0%{opacity:.15;transform:perspective(2400px) rotateY(-84deg);filter:brightness(.55)}55%{opacity:1}100%{opacity:1;transform:none;filter:none}}
+@keyframes amb-ink{from{clip-path:inset(0 100% 0 0);opacity:.2}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes amb-pop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes amb-shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes amb-spin{to{transform:rotate(360deg)}}
+@keyframes amb-pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,201,115,.0)}50%{box-shadow:0 0 16px 2px rgba(232,201,115,.55)}}
+@media (prefers-reduced-motion:reduce){
+  .brand h1>span:first-child,.brand .deva{animation:none}
+  .brass:hover::after,.seal:hover::after,.nav-link:hover::after{animation:none}
+}
+
+/* ===== Ambience layer (shell only) ===== */
+@property --sky-a{syntax:'<color>';inherits:true;initial-value:#1d1b3a}
+@property --sky-b{syntax:'<color>';inherits:true;initial-value:#7a3b4f}
+@property --sky-c{syntax:'<color>';inherits:true;initial-value:#e8a15a}
+@property --far{syntax:'<color>';inherits:true;initial-value:#4a2f47}
+@property --mid{syntax:'<color>';inherits:true;initial-value:#2f2038}
+@property --near{syntax:'<color>';inherits:true;initial-value:#170f1c}
+@property --mist-hue{syntax:'<number>';inherits:true;initial-value:0}
+#amb{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:linear-gradient(to bottom,var(--sky-a),var(--sky-b) 58%,var(--sky-c));
+  transition:--sky-a 2.6s ease,--sky-b 2.6s ease,--sky-c 2.6s ease,--far 2.6s ease,--mid 2.6s ease,--near 2.6s ease,--mist-hue 2.6s ease;
+}
+#amb .amb-art{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#amb .ly{will-change:transform}
+#amb .sun{transform:translateY(calc(var(--sun-y,90)*1px));opacity:var(--sun-o,1);transition:transform 2.6s ease,opacity 2.6s ease}
+#amb .moon{opacity:var(--moon-o,0);transition:opacity 2.6s ease}
+#amb .stars{opacity:var(--star-o,.2);transition:opacity 2.6s ease}
+#amb .star{animation:amb-twinkle 3s ease-in-out infinite alternate}
+@keyframes amb-twinkle{from{opacity:.25}to{opacity:1}}
+#amb .rays{animation:amb-spin 120s linear infinite}
+#amb .ring-a{animation:amb-spin 90s linear infinite reverse}
+#amb .ring-b{animation:amb-spin 200s linear infinite}
+#amb .cloud{animation:amb-drift linear infinite}
+@keyframes amb-drift{from{transform:translateX(-520px)}to{transform:translateX(2000px)}}
+#amb .far{fill:var(--far)}#amb .midf{fill:var(--mid)}#amb .nearf{fill:var(--near)}
+#amb .nearstroke{stroke:var(--near)}
+#amb .flag{transform-box:fill-box;transform-origin:0 50%;animation:amb-flag 2.6s ease-in-out infinite alternate}
+@keyframes amb-flag{from{transform:skewY(-5deg) scaleX(1)}to{transform:skewY(6deg) scaleX(.86)}}
+#amb .blade{transform-box:fill-box;transform-origin:50% 100%;animation:amb-sway 3.4s ease-in-out infinite alternate}
+@keyframes amb-sway{from{transform:skewX(-4deg)}to{transform:skewX(4deg)}}
+#amb .root{transform-box:fill-box;transform-origin:50% 0;animation:amb-sway 5s ease-in-out infinite alternate}
+#amb .wheel{animation:amb-spin 60s linear infinite}
+#amb .amb-grain{position:absolute;inset:0;background-image:var(--grain);opacity:.22;mix-blend-mode:multiply}
+#amb .amb-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 42%,rgba(12,6,3,var(--vig,.55)) 100%)}
+#amb canvas{position:absolute;inset:0;width:100%;height:100%}
+#ambTop{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#ambLamp{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;z-index:4;
+  background:radial-gradient(circle,rgba(255,222,140,.30),rgba(255,172,70,.11) 42%,transparent 70%);mix-blend-mode:soft-light;opacity:0;transition:opacity .6s}
+#ambLamp.on{opacity:1}
+
+body.amb-on .desk-bar,body.amb-on .desk-foot{
+  position:relative;z-index:2;
+  background:color-mix(in srgb,var(--desk-bg) 64%,transparent);
+  -webkit-backdrop-filter:blur(9px) saturate(1.25);backdrop-filter:blur(9px) saturate(1.25);
+  border:1px solid var(--desk-line);border-radius:0 0 18px 18px;border-top:0;
+}
+body.amb-on .desk-foot{border-radius:18px 18px 0 0;border-bottom:0;border-top:1px solid var(--desk-line)}
+/* footer bar removed on request */
+#foot{display:none !important}
+body.amb-on main.book,body.amb-on .reader-wrap{position:relative;z-index:2}
+body.amb-on .reader-frame{box-shadow:0 30px 70px -10px rgba(0,0,0,.6),0 0 0 1px rgba(232,201,115,.35),0 0 40px rgba(232,170,70,.18)}
+body.amb-on .nav-link[aria-current="page"]{animation:amb-pulse 3.6s ease-in-out infinite}
+
+/* page turns: only when the route changes */
+body.amb-on #app.amb-turn .spread{animation:amb-rise .8s cubic-bezier(.2,.7,.2,1) both}
+body.amb-on #app.amb-turn .spread:not(.single) .page-right{transform-origin:left center;animation:amb-unfold 1.1s cubic-bezier(.22,.8,.22,1) both;backface-visibility:hidden}
+body.amb-on #app.amb-turn .verse{animation:amb-ink 1.7s .55s cubic-bezier(.3,.6,.2,1) both}
+body.amb-on #app.amb-turn .member,body.amb-on #app.amb-turn .char,body.amb-on #app.amb-turn .tl li,body.amb-on #app.amb-turn .chip,body.amb-on #app.amb-turn .opt{
+  animation:amb-pop .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms + 250ms)}
+body.amb-on #readerHost.amb-turn{animation:amb-rise .9s cubic-bezier(.2,.7,.2,1) both}
+body.amb-on .opt.no{animation:amb-shake .5s both}
+body.amb-on .opt.ok{animation:amb-pulse 1.6s ease-in-out 2}
+body.amb-on .char{transition:transform .25s ease,box-shadow .3s ease,background .25s ease}
+body.amb-on .char:hover{transform:translateY(-5px) rotate(-.6deg);box-shadow:0 12px 22px rgba(60,30,10,.3),0 0 18px rgba(194,154,60,.45)}
+body.amb-on .char:hover .medal svg{animation:amb-spin 4s linear infinite}
+body.amb-on .tl li{transition:background .3s ease,transform .3s ease}
+body.amb-on .tl li:hover{background:rgba(194,154,60,.14);transform:translateX(4px)}
+body.amb-on dialog.slip[open]{animation:amb-rise .5s cubic-bezier(.2,.7,.2,1) both}
+body.amb-on dialog.slip::backdrop{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+/* controls */
+#ambCtl{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:8px}
+#ambCtl button{
+  width:38px;height:38px;padding:0;display:grid;place-items:center;cursor:pointer;border-radius:50%;
+  color:#2b1b0f;background:linear-gradient(#ecce7d,#bb8d33);border:1px solid #6b4a12;opacity:.88;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.45);transition:transform .2s,opacity .2s;
+}
+#ambCtl button:hover{opacity:1;transform:translateY(-2px)}
+#ambCtl button[aria-pressed="true"]{background:linear-gradient(#a53a28,#6a1d12);color:#e8c973}
+#ambCtl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#ambCtl .ctl-tip{position:absolute;left:0;bottom:46px;white-space:nowrap;font-size:.8rem;padding:.2em .6em;border-radius:3px;background:#21140e;color:#e8c973;
+  border:1px solid rgba(232,201,115,.4);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .2s,transform .2s}
+#ambCtl .ctl-tip.show{opacity:1;transform:none}
+body:not(.amb-on) #amb,body:not(.amb-on) #ambTop,body:not(.amb-on) #ambLamp{display:none}
+@media (prefers-reduced-motion:reduce){
+  #amb *,body.amb-on #app.amb-turn *,body.amb-on #readerHost.amb-turn{animation:none!important}
+  #amb,#amb .sun,#amb .moon,#amb .stars{transition:none}
+}
+@media print{#amb,#ambTop,#ambLamp,#ambCtl{display:none!important}}
+
