@@ -45,3 +45,10 @@ Image tools in the Folio Reader (under "Adjust the light"): straighten (-15 to +
 
 Never commit `.env`; `ALLOWED_ORIGIN` must match the origin serving `index.html`. For production use HTTPS and rate limiting.
 
+## Licence
+The code is released under the [MIT License](LICENSE).
+
+This covers the code only. Other material keeps its own terms:
+- `images/manuscripts/`: pictures from Wikimedia Commons, each under its own licence (public domain, CC0 or CC BY-SA 4.0); see `images/manuscripts/credits.json`.
+- `images/characters/` and `images/timeline/`: AI-generated illustrations.
+- The PDF books in the repository (`books/` and the two in the top folder) are not covered by the MIT licence; check their copyright before reusing or redistributing them.
