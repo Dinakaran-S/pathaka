@@ -1253,10 +1253,18 @@ function applyView(){
   $('#zoomRead').textContent = Math.round(V.z * 100) + '%';
 }
 function fitView(){
-  const r = viewport.getBoundingClientRect();
+  const plate = viewport.parentNode;
+  let r = viewport.getBoundingClientRect();
   if (!r.width || !cv.width) return;
+  /* size the plate to the picture (not the other way round) so a landscape page does not float in a tall dark box */
+  const maxH = Math.max(220, Math.min(window.innerHeight * 0.62, 620));
+  const wantH = Math.round(cv.height * (r.width / cv.width) * 0.97 + 24);
+  plate.style.flex = 'none';
+  plate.style.height = Math.max(180, Math.min(maxH, wantH)) + 'px';
+  r = viewport.getBoundingClientRect();
   V.z = Math.min(r.width / cv.width, r.height / cv.height) * 0.97;
-  V.x = (r.width - cv.width * V.z) / 2; V.y = (r.height - cv.height * V.z) / 2;
+  V.x = (r.width - cv.width * V.z) / 2;
+  V.y = Math.max(8, (r.height - cv.height * V.z) / 2);   /* near the top, never pushed below the fold */
   applyView();
 }
 function zoomAt(cx, cy, factor){
@@ -1493,6 +1501,7 @@ function renderLeft(){
   const f = activeFolio();
   const has = state.folios.length > 0;
   $('#dropzone').hidden = has;
+  if (!has) { const pl = viewport.parentNode; pl.style.flex = ''; pl.style.height = ''; }
   viewport.hidden = !has; $('#viewerTools').hidden = !has;
   $('#adjust').hidden = !has;
   $('#strip').hidden = !has;
