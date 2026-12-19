@@ -655,6 +655,7 @@ Object.assign(UI, {
   g_lanka:    ["People of Lanka","लंका के लोग","இலங்கை மக்கள்","లంక వాసులు"],
   g_allies:   ["Allies, sages and devotees","सहयोगी, ऋषि और भक्त","நட்பினர், முனிவர், பக்தர்கள்","మిత్రులు, ఋషులు, భక్తులు"],
   charsIntro2:["Tap a card to read about a character, why they matter, and to hear their story.","किसी पात्र का कार्ड खोलकर उनके बारे में पढ़ें, जानें कि वे क्यों महत्त्वपूर्ण हैं, और उनकी कथा सुनें।","ஒரு கதாபாத்திரத்தின் அட்டையைத் தொட்டு அவரைப் பற்றியும் ஏன் முக்கியம் என்பதையும் படித்து, அவர் கதையைக் கேளுங்கள்.","ఒక పాత్ర కార్డును తెరిచి వారి గురించి, వారి ప్రాముఖ్యత చదివి, వారి కథను వినండి."],
+  didYouKnow:["Did you know?","क्या आप जानते हैं?","உங்களுக்குத் தெரியுமா?","మీకు తెలుసా?"],
   whyMatters: ["Why they matter","उनका महत्त्व","ஏன் முக்கியம்","వారి ప్రాముఖ్యత"],
   timeTitleRa:["Timeline of the Rāmāyaṇa","रामायण का कालक्रम","ராமாயணக் காலவரிசை","రామాయణ కాలక్రమం"],
   timeIntroRa:["The story in order, from Rama’s birth to his coronation.","कथा क्रम से: राम के जन्म से राज्याभिषेक तक।","கதை வரிசைப்படி: ராமரின் பிறப்பு முதல் முடிசூட்டு வரை.","కథ వరుసగా: రాముని జననం నుండి పట్టాభిషేకం వరకు."],
@@ -1260,6 +1261,7 @@ function openChar(id){
   const dlg=$('#dlg'); dlg.dataset.kind='char'; dlg.className='slip wide';
   const bio = sentences(tx(c.bio)).map(s=>`<span class="sent">${esc(s)}</span>`).join(' ');
   const imp = c.imp ? sentences(tx(c.imp)).map(s=>`<span class="sent">${esc(s)}</span>`).join(' ') : '';
+  const fa = (typeof FACTS!=='undefined' && FACTS[c.id]) ? sentences(tx(FACTS[c.id])).map(s=>`<span class="sent">${esc(s)}</span>`).join(' ') : '';
   dlg.innerHTML = `<div class="slipbody" lang="${state.lang}">
     <span class="portrait pic-lg">${portrait(c)}</span>
     <span class="tag">${esc(t('g_'+c.g))}</span>
@@ -1268,6 +1270,7 @@ function openChar(id){
     <p class="role" id="cRole" style="color:var(--rubric);font-style:italic">${esc(tx(c.role))}</p>
     <p id="cBio">${bio}</p>
     ${imp ? `<p id="cImp" class="why"><span class="lab">${esc(t('whyMatters'))}</span> ${imp}</p>` : ''}
+    ${fa ? `<p id="cFact" class="why fact"><span class="lab">${esc(t('didYouKnow'))}</span> ${fa}</p>` : ''}
     <div class="row">
       <button class="seal" id="cPlay" data-act="char-play" data-id="${c.id}" type="button">${esc(t('listen'))}</button>
       <button class="quiet" id="cStop" data-act="char-stop" type="button" hidden>${esc(t('stop'))}</button>
@@ -1278,7 +1281,7 @@ function openChar(id){
 function playChar(id){
   const c=CHARS.find(x=>x.id===id), lg=spLang(c.bio);
   const segs=[{text:tx(c.name)+'. '+tx(c.role), lang:lg, el:$('#cName')}];
-  $$('#cBio .sent, #cImp .sent').forEach(el=>segs.push({text:el.textContent, lang:lg, el}));
+  $$('#cBio .sent, #cImp .sent, #cFact .sent').forEach(el=>segs.push({text:el.textContent, lang:lg, el}));
   Narr.play(segs,0);
 }
 function updChar(){
@@ -1298,6 +1301,7 @@ function viewTime(){
     <li data-i="${i}"${i===cur?'':' hidden'}>
       <span class="no" aria-hidden="true">${i+1}</span>
       <span class="pv">${esc(tx(sect[e.p]))}</span>
+      <img class="tl-img" src="images/timeline/${state.epic}-${i+1}.jpg" alt="${esc(tx(e.t))}" loading="lazy" onerror="this.remove()">
       <h3>${esc(tx(e.t))}</h3>
       <p>${esc(tx(e.d))}</p>
       <button class="quiet small" type="button" data-act="tl-play" data-i="${i}">${esc(t('listen'))}</button>
