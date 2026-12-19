@@ -12,6 +12,7 @@ Read retold folios with a narrator, meet the characters, follow the timeline, ta
 | `manifest.webmanifest`, `sw.js`, `icon.svg` | PWA: installable, app shell works offline |
 | `images/manuscripts/` | Sample manuscript pages for the Folio Reader (credits in credits.json) |
 | `images/timeline/` | Timeline pictures, `mb-1.jpg`, `ra-3.jpg`... (see its README) |
+| `js/chars-i18n.js`, `js/quiz-i18n.js` | Hindi/Tamil/Telugu text for characters, older quiz questions and the Ramayana timeline |
 | `js/facts.js` | "Did you know?" facts for every character, in 4 languages |
 | `images/characters/` | Optional character pictures (see its README) |
 | `server/` | Optional Gemini proxy for the Folio Reader |
