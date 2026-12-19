@@ -96,6 +96,8 @@ const UI = {
   archNone: ["Nothing found. Try other words.","कुछ नहीं मिला। अन्य शब्द आज़माएँ।","எதுவும் கிடைக்கவில்லை. வேறு சொற்களை முயலுங்கள்.","ఏమీ దొరకలేదు. వేరే పదాలు ప్రయత్నించండి."],
   archErr: ["Could not reach archive.org. Check your connection.","archive.org तक नहीं पहुँच सके। कनेक्शन जाँचें।","archive.org ஐ அடைய முடியவில்லை. இணைப்பைச் சரிபார்க்கவும்.","archive.org ను చేరుకోలేకపోయాము. కనెక్షన్ చూడండి."],
   archOpen: ["Open on archive.org","archive.org पर खोलें","archive.org இல் திற","archive.org లో తెరవండి"],
+  archFull:["Full screen","पूर्ण स्क्रीन","முழுத்திரை","పూర్తి స్క్రీన్"],
+  archExit:["Exit full screen","पूर्ण स्क्रीन बंद करें","முழுத்திரையிலிருந்து வெளியேறு","పూర్తి స్క్రీన్ నుండి బయటకు"],
   archRead: ["Read here","यहीं पढ़ें","இங்கே படி","ఇక్కడే చదవండి"],
   archNote: ["Books come from the Internet Archive and belong to their owners. Check the licence on each page.","पुस्तकें इंटरनेट आर्काइव से हैं और उनके स्वामियों की हैं। हर पृष्ठ पर लाइसेंस जाँचें।","நூல்கள் இன்டர்நெட் ஆர்க்கைவிலிருந்து வருகின்றன; அவை அவற்றின் உரிமையாளர்களுக்குரியவை. ஒவ்வொரு பக்கத்திலும் உரிமத்தைப் பாருங்கள்.","పుస్తకాలు ఇంటర్నెట్ ఆర్కైవ్ నుండి వచ్చాయి, వాటి యజమానులవి. ప్రతి పేజీలో లైసెన్స్ చూడండి."],
   nav_about:["About","परिचय","பற்றி","గురించి"],
@@ -1726,7 +1728,7 @@ function archResults(){
   if(ARCH.err) return '<p class="err">'+esc(t('archErr'))+'</p>';
   if(ARCH.open){
     const id=archId(ARCH.open); if(!id) return '';
-    return '<div class="row"><a class="quiet" href="https://archive.org/details/'+id+'" target="_blank" rel="noopener">'+esc(t('archOpen'))+'</a><button class="quiet" type="button" data-arch="back">←</button></div>'+
+    return '<div class="row"><a class="quiet" href="https://archive.org/details/'+id+'" target="_blank" rel="noopener">'+esc(t('archOpen'))+'</a><button class="quiet" type="button" data-arch="full">⛶ '+esc(t('archFull'))+'</button><button class="quiet" type="button" data-arch="back">←</button></div>'+
       '<iframe class="arch-frame" title="archive.org" src="https://archive.org/embed/'+id+'" allowfullscreen loading="lazy"></iframe>';
   }
   if(!ARCH.docs) return '<p class="note">'+esc(t('archIntro'))+'</p>';
@@ -1746,6 +1748,25 @@ async function archSearch(q, base){
   }catch(e){ ARCH.err=true; }
   ARCH.busy=false; archPaint();
 }
+/* Full screen: use the browser's Fullscreen API on the viewer; where it is unavailable (some phones) fall back to a fixed overlay. */
+function archToggleFull(){
+  const f=document.querySelector('.arch-frame'); if(!f) return;
+  if(document.fullscreenElement||f.classList.contains('arch-full')){ archExitFull(); return; }
+  const go = f.requestFullscreen ? f.requestFullscreen() : (f.webkitRequestFullscreen ? (f.webkitRequestFullscreen(), null) : null);
+  if(go && go.catch) go.catch(()=>archOverlay(f)); else if(!go && !f.webkitRequestFullscreen) archOverlay(f);
+}
+function archOverlay(f){
+  f.classList.add('arch-full');
+  let b=document.getElementById('archUnfull');
+  if(!b){ b=document.createElement('button'); b.id='archUnfull'; b.type='button'; b.className='seal arch-unfull'; b.dataset.arch='unfull'; document.body.append(b); }
+  b.textContent='✕ '+t('archExit'); b.hidden=false;
+}
+function archExitFull(){
+  if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+  const f=document.querySelector('.arch-frame'); if(f) f.classList.remove('arch-full');
+  const b=document.getElementById('archUnfull'); if(b) b.hidden=true;
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') archExitFull(); });
 function archPaint(){ const o=document.getElementById('archOut'); if(o&&state.view==='archive') o.innerHTML=archResults(); }
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-arch]'); if(!b||state.view!=='archive') return;
@@ -1753,7 +1774,9 @@ document.addEventListener('click',e=>{
   if(a==='go'){ const q=(document.getElementById('archQ').value||'').trim(); archSearch(q,q?'':null); }
   else if(a==='preset'){ const p=ARCH_PRESETS[+b.dataset.i]; document.getElementById('archQ').value=''; archSearch('',p[1]); }
   else if(a==='read'){ ARCH.open=b.dataset.id; archPaint(); }
-  else if(a==='back'){ ARCH.open=null; archPaint(); }
+  else if(a==='back'){ archExitFull(); ARCH.open=null; archPaint(); }
+  else if(a==='full'){ archToggleFull(); }
+  else if(a==='unfull'){ archExitFull(); }
 });
 document.addEventListener('keydown',e=>{ if(e.target.id==='archQ'&&e.key==='Enter'){ e.preventDefault(); document.querySelector('[data-arch=go]').click(); } });
 
