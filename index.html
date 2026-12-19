@@ -556,7 +556,7 @@ dialog.slip::backdrop{background:rgba(20,10,5,.72); backdrop-filter:blur(2px)}
 
         <div class="strip" id="strip" hidden></div>
 
-        <details class="samples" id="samples">
+        <details class="samples" id="samples" open>
           <summary>Sample manuscripts</summary>
           <p class="help">No folio of your own yet? Try one of these. Pictures are public domain or CC BY-SA from Wikimedia Commons (credits in images/manuscripts/credits.json). Small images read less accurately.</p>
           <div class="sample-grid" id="sampleGrid"></div>
@@ -1684,7 +1684,7 @@ function wireControls(){
   $('#btnRotR').addEventListener('click', () => rotate(90));
 
   /* sample manuscripts: load a bundled picture as if the reader had chosen it */
-  const SAMPLES = [{"f":"gurmukhi-mahabharata.jpg","t":"Mahābhārata, Gurmukhi script","n":"Nabha State copy, clear and easy to read","s":"Other"},{"f":"mahabharata-title-folio.jpg","t":"Illuminated title folio","n":"Decorated opening page (small image)","s":"auto"},{"f":"kashmir-mahabharata.jpg","t":"Kashmir Mahābhārata","n":"Śāradā script (small image)","s":"Sharada"},{"f":"bhagavad-gita-schoyen.jpg","t":"Bhagavad Gītā, c. 1800","n":"Devanāgarī, Schøyen Collection","s":"Devanagari"},{"f":"ramayanam-kilippattu.png","t":"Rāmāyaṇam Kiḷippāṭṭu","n":"Malayalam script, Tübingen University","s":"Malayalam"}];
+  const SAMPLES = [{"f":"gurmukhi-mahabharata.jpg","t":"Mahābhārata, Gurmukhi script","n":"Nabha State copy, clear and easy to read","s":"Other"},{"f":"mahabharata-title-folio.jpg","t":"Illuminated title folio","n":"Decorated opening page (small image)","s":"auto"},{"f":"kashmir-mahabharata.jpg","t":"Kashmir Mahābhārata","n":"Śāradā script (small image)","s":"Sharada"},{"f":"bhagavad-gita-schoyen.jpg","t":"Bhagavad Gītā, c. 1800","n":"Devanāgarī, Schøyen Collection","s":"Devanagari"},{"f":"ramayanam-kilippattu.png","t":"Rāmāyaṇam Kiḷippāṭṭu","n":"Malayalam script, Tübingen University","s":"Malayalam"},{"f":"visvakarmaprakasa-devanagari.jpg","t":"Viśvakarmaprakāśa folio","n":"17th c., Nepal, Devanāgarī, very clear","s":"Devanagari"},{"f":"mahabhagavatham-telugu.jpg","t":"Āndhra Mahābhāgavatamu","n":"Palm-leaf bundle with Telugu labels","s":"Telugu"},{"f":"vedanta-sara-telugu.jpg","t":"Vedānta Sāra","n":"Sanskrit in Telugu script","s":"Telugu"},{"f":"vedanta-telugu-18c.jpg","t":"Vedānta manuscript, 18th c.","n":"Sanskrit in Telugu script","s":"Telugu"},{"f":"adhyatma-ramayana-odia.jpg","t":"Adhyātma Rāmāyaṇa, 14th c.","n":"Odia script, one long line","s":"Odia"},{"f":"kannada-palm-leaf.png","t":"Kannada palm leaf","n":"Kannada script","s":"Kannada"}];
   $('#sampleGrid').replaceChildren(...SAMPLES.map(sm => h('button', { class: 'sample', type: 'button', title: sm.n }, [
     h('img', { src: 'images/manuscripts/' + sm.f, alt: '', loading: 'lazy' }), h('span', {}, sm.t), h('small', {}, sm.n) ])));
   $('#sampleGrid').addEventListener('click', async e => {
