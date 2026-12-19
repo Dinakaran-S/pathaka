@@ -205,6 +205,12 @@ a{color:var(--rubric)}
 .viewport{position:absolute; inset:0; overflow:hidden; cursor:grab; touch-action:none; outline-offset:-3px}
 .viewport:active{cursor:grabbing}
 .viewport canvas{position:absolute; top:0; left:0; transform-origin:0 0; max-width:none}
+.samples{margin:10px 0}
+.samples summary{cursor:pointer;color:var(--rubric)}
+.sample-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
+.sample{display:flex;flex-direction:column;gap:2px;text-align:left;padding:6px;border:1px solid var(--gold,#c9a96e);border-radius:4px;background:rgba(255,255,255,.35);cursor:pointer;font:inherit;color:inherit}
+.sample img{width:100%;height:84px;object-fit:cover;border-radius:2px}
+.sample span{font-size:.85em;font-weight:600}.sample small{opacity:.75;font-size:.72em}
 .viewer-tools{
   position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
   display:flex; gap:2px; padding:4px; border-radius:4px;
@@ -549,6 +555,12 @@ dialog.slip::backdrop{background:rgba(20,10,5,.72); backdrop-filter:blur(2px)}
         </div>
 
         <div class="strip" id="strip" hidden></div>
+
+        <details class="samples" id="samples">
+          <summary>Sample manuscripts</summary>
+          <p class="help">No folio of your own yet? Try one of these. Pictures are public domain or CC BY-SA from Wikimedia Commons (credits in images/manuscripts/credits.json). Small images read less accurately.</p>
+          <div class="sample-grid" id="sampleGrid"></div>
+        </details>
 
         <div class="read-row">
           <button class="seal" type="button" id="btnRead" disabled>Read this folio</button>
@@ -1670,6 +1682,21 @@ function wireControls(){
   const rotate = d => { const f = activeFolio(); if (!f || f.restored) return; f.rotation = (f.rotation + d + 360) % 360; f.crop = null; f.base = null; paint(true); renderLeft(); syncAdjustUi(); };
   $('#btnRotL').addEventListener('click', () => rotate(-90));
   $('#btnRotR').addEventListener('click', () => rotate(90));
+
+  /* sample manuscripts: load a bundled picture as if the reader had chosen it */
+  const SAMPLES = [{"f":"gurmukhi-mahabharata.jpg","t":"Mahābhārata, Gurmukhi script","n":"Nabha State copy, clear and easy to read","s":"Other"},{"f":"mahabharata-title-folio.jpg","t":"Illuminated title folio","n":"Decorated opening page (small image)","s":"auto"},{"f":"kashmir-mahabharata.jpg","t":"Kashmir Mahābhārata","n":"Śāradā script (small image)","s":"Sharada"},{"f":"bhagavad-gita-schoyen.jpg","t":"Bhagavad Gītā, c. 1800","n":"Devanāgarī, Schøyen Collection","s":"Devanagari"},{"f":"ramayanam-kilippattu.png","t":"Rāmāyaṇam Kiḷippāṭṭu","n":"Malayalam script, Tübingen University","s":"Malayalam"}];
+  $('#sampleGrid').replaceChildren(...SAMPLES.map(sm => h('button', { class: 'sample', type: 'button', title: sm.n }, [
+    h('img', { src: 'images/manuscripts/' + sm.f, alt: '', loading: 'lazy' }), h('span', {}, sm.t), h('small', {}, sm.n) ])));
+  $('#sampleGrid').addEventListener('click', async e => {
+    const b = e.target.closest('.sample'); if (!b) return;
+    const sm = SAMPLES[[...b.parentNode.children].indexOf(b)];
+    try {
+      const r = await fetch('images/manuscripts/' + sm.f); if (!r.ok) throw new Error(r.status);
+      const blob = await r.blob();
+      await addFiles([new File([blob], sm.f, { type: blob.type || 'image/jpeg' })]);
+      const sel = $('#selScript'); if ([...sel.options].some(o => o.value === sm.s)) sel.value = sm.s;
+    } catch (_) { toast('That sample could not be loaded. Open the page from a web server, not from a file.'); }
+  });
 
   /* tone adjustments */
   const adj = () => { const f = activeFolio(); if (!f) return; f.adj.contrast = +$('#adjContrast').value; f.adj.brightness = +$('#adjBrightness').value;

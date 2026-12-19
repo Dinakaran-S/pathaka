@@ -96,6 +96,8 @@ const UI = {
   archNone: ["Nothing found. Try other words.","कुछ नहीं मिला। अन्य शब्द आज़माएँ।","எதுவும் கிடைக்கவில்லை. வேறு சொற்களை முயலுங்கள்.","ఏమీ దొరకలేదు. వేరే పదాలు ప్రయత్నించండి."],
   archErr: ["Could not reach archive.org. Check your connection.","archive.org तक नहीं पहुँच सके। कनेक्शन जाँचें।","archive.org ஐ அடைய முடியவில்லை. இணைப்பைச் சரிபார்க்கவும்.","archive.org ను చేరుకోలేకపోయాము. కనెక్షన్ చూడండి."],
   archOpen: ["Open on archive.org","archive.org पर खोलें","archive.org இல் திற","archive.org లో తెరవండి"],
+  archFull:["Full screen","पूर्ण स्क्रीन","முழுத்திரை","పూర్తి స్క్రీన్"],
+  archExit:["Exit full screen","पूर्ण स्क्रीन बंद करें","முழுத்திரையிலிருந்து வெளியேறு","పూర్తి స్క్రీన్ నుండి బయటకు"],
   archRead: ["Read here","यहीं पढ़ें","இங்கே படி","ఇక్కడే చదవండి"],
   archNote: ["Books come from the Internet Archive and belong to their owners. Check the licence on each page.","पुस्तकें इंटरनेट आर्काइव से हैं और उनके स्वामियों की हैं। हर पृष्ठ पर लाइसेंस जाँचें।","நூல்கள் இன்டர்நெட் ஆர்க்கைவிலிருந்து வருகின்றன; அவை அவற்றின் உரிமையாளர்களுக்குரியவை. ஒவ்வொரு பக்கத்திலும் உரிமத்தைப் பாருங்கள்.","పుస్తకాలు ఇంటర్నెట్ ఆర్కైవ్ నుండి వచ్చాయి, వాటి యజమానులవి. ప్రతి పేజీలో లైసెన్స్ చూడండి."],
   nav_about:["About","परिचय","பற்றி","గురించి"],
@@ -849,10 +851,14 @@ RQUIZ.push(
   addQ(QUIZ,[[["युद्ध के तेरहवें दिन किस युवा वीर ने चक्रव्यूह में प्रवेश किया?","போரின் பதின்மூன்றாம் நாள் சக்கரவியூகத்துக்குள் நுழைந்த இளம் வீரன் யார்?","యుద్ధం పదమూడవ రోజున చక్రవ్యూహంలోకి ప్రవేశించిన యువ వీరుడు ఎవరు?"],["अर्जुन के पुत्र अभिमन्यु ने पाण्डवों की सहायता के लिए चक्रव्यूह में प्रवेश किया, पर उसे बाहर निकलना नहीं आता था।","அர்ஜுனனின் மகன் அபிமன்யு பாண்டவர்களுக்கு உதவ சக்கரவியூகத்துக்குள் நுழைந்தான்; ஆனால் வெளியேறும் வழியை அவன் கற்கவில்லை.","అర్జునుని కుమారుడు అభిమన్యుడు పాండవులకు సహాయపడటానికి చక్రవ్యూహంలోకి ప్రవేశించాడు, కానీ బయటకు రావడం నేర్చుకోలేదు."]],[["पासे के खेल में निपुण, दुर्योधन के चतुर मामा कौन थे?","பகடையாட்டத்தில் வல்லவனான, துரியோதனனின் தந்திரமான மாமன் யார்?","పాచికల ఆటలో నిపుణుడైన, దుర్యోధనుని తెలివైన మేనమామ ఎవరు?"],["गान्धार के शकुनि ने युधिष्ठिर के विरुद्ध द्यूत खेला और दुर्योधन के लिए पाण्डवों का राज्य जीत लिया।","காந்தாரத்தின் சகுனி யுதிஷ்டிரனுடன் பகடையாடி, பாண்டவர்களின் அரசைத் துரியோதனனுக்காக வென்றான்.","గాంధార శకుని యుధిష్ఠిరునితో పాచికలాడి పాండవుల రాజ్యాన్ని దుర్యోధనుని కోసం గెలిచాడు."]],[["दिव्य दृष्टि से कुरुक्षेत्र के युद्ध का वर्णन अन्धे राजा को किसने सुनाया?","திவ்விய பார்வையால் குருக்ஷேத்திரப் போரைப் பார்வையற்ற மன்னனுக்கு விவரித்தவர் யார்?","దివ్యదృష్టితో కురుక్షేత్ర యుద్ధాన్ని అంధ రాజుకు వర్ణించినవారు ఎవరు?"],["व्यास ने संजय को दिव्य दृष्टि दी, जिससे उन्होंने गीता सहित पूरा युद्ध धृतराष्ट्र को सुनाया।","வியாசர் சஞ்சயனுக்கு திவ்விய பார்வை அளித்தார்; அதனால் கீதை உட்பட போர் முழுவதையும் திருதராஷ்டிரனுக்கு உரைத்தான்.","వ్యాసుడు సంజయునికి దివ్యదృష్టి ఇచ్చాడు; దానితో గీతతో సహా యుద్ధమంతటినీ ధృతరాష్ట్రునికి చెప్పాడు."]],[["हस्तिनापुर के अन्धे राजा और सौ कौरवों के पिता कौन थे?","ஹஸ்தினாபுரத்தின் பார்வையற்ற மன்னனும் நூறு கௌரவர்களின் தந்தையும் யார்?","హస్తినాపురపు అంధ రాజు, వంద మంది కౌరవుల తండ్రి ఎవరు?"],["गान्धारी के पति धृतराष्ट्र ने हस्तिनापुर पर शासन किया और वे दुर्योधन व उसके निन्यानवे भाइयों के पिता थे।","காந்தாரியின் கணவன் திருதராஷ்டிரன் ஹஸ்தினாபுரத்தை ஆண்டான்; துரியோதனனுக்கும் அவன் தொண்ணூற்றொன்பது சகோதரர்களுக்கும் தந்தை.","గాంధారి భర్త ధృతరాష్ట్రుడు హస్తినాపురాన్ని పాలించాడు; దుర్యోధనుడికి, అతని తొంభై తొమ్మిది మంది తమ్ముళ్లకు తండ్రి."]],[["युद्ध की अन्तिम रात सोते हुए पाण्डव शिविर पर किसने आक्रमण किया?","போரின் கடைசி இரவில் உறங்கிய பாண்டவர் பாசறையைத் தாக்கியவர் யார்?","యుద్ధం చివరి రాత్రి నిద్రిస్తున్న పాండవ శిబిరంపై దాడి చేసినవారు ఎవరు?"],["द्रोण के पुत्र अश्वत्थामा ने अपने पिता की मृत्यु के दुःख और क्रोध में रात को शिविर पर आक्रमण किया।","துரோணரின் மகன் அஸ்வத்தாமன் தந்தையின் மரணத்தால் ஏற்பட்ட துயரம், கோபத்தால் இரவில் பாசறையைத் தாக்கினான்.","ద్రోణుని కుమారుడు అశ్వత్థామ తండ్రి మరణంపై దుఃఖం, కోపంతో రాత్రివేళ శిబిరంపై దాడి చేశాడు."]]]);
   addQ(RQUIZ,[[["कैकेयी को दिए किसके वचन के कारण राम को वन भेजा गया?","கைகேயிக்கு யாருடைய வாக்குறுதியால் ராமன் காட்டுக்கு அனுப்பப்பட்டான்?","కైకేయికి ఎవరు ఇచ్చిన వాగ్దానం వల్ల రాముడు అడవికి వెళ్లాడు?"],["राजा दशरथ ने कैकेयी को दो वर देने का वचन दिया था; उसने उनसे राम का वनवास और भरत का राज्याभिषेक माँगा।","தசரத மன்னன் கைகேயிக்கு இரண்டு வரங்கள் தருவதாக வாக்களித்திருந்தான்; அவள் ராமனின் வனவாசத்தையும் பரதனின் முடிசூட்டலையும் கேட்டாள்.","దశరథ మహారాజు కైకేయికి రెండు వరాలు ఇస్తానని మాట ఇచ్చాడు; ఆమె రాముని వనవాసాన్ని, భరతుని పట్టాభిషేకాన్ని కోరింది."]],[["अयोध्या की किस रानी ने राम के लिए चौदह वर्ष का वनवास माँगा?","ராமனுக்குப் பதினான்கு ஆண்டு வனவாசம் கேட்ட அயோத்தி அரசி யார்?","రామునికి పద్నాలుగు ఏళ్ల వనవాసం కోరిన అయోధ్య రాణి ఎవరు?"],["दासी मन्थरा के कहने पर कैकेयी ने राम का वनवास और भरत का राज्याभिषेक माँगा।","பணிப்பெண் மந்தரையின் தூண்டுதலால் கைகேயி ராமனின் வனவாசத்தையும் பரதனின் முடிசூட்டலையும் கேட்டாள்.","దాసి మంథర ప్రేరణతో కైకేయి రాముని వనవాసాన్ని, భరతుని పట్టాభిషేకాన్ని కోరింది."]],[["सीता की खोज में राम की सहायता के लिए अपनी सेना भेजने वाला वानर राजा कौन था?","சீதையைத் தேட ராமனுக்கு உதவத் தன் படையை அனுப்பிய வானர மன்னன் யார்?","సీతను వెతకడంలో రామునికి సహాయంగా తన సేనను పంపిన వానర రాజు ఎవరు?"],["राम ने सुग्रीव को किष्किन्धा वापस दिलाया, और बदले में सुग्रीव ने सीता की खोज का आयोजन किया।","ராமன் சுக்ரீவனுக்கு கிஷ்கிந்தையை மீட்டுத் தந்தான்; பதிலுக்குச் சுக்ரீவன் சீதையைத் தேடும் முயற்சியை ஏற்பாடு செய்தான்.","రాముడు సుగ్రీవునికి కిష్కింధను తిరిగి ఇప్పించాడు; బదులుగా సుగ్రీవుడు సీత కోసం అన్వేషణను ఏర్పాటు చేశాడు."]],[["रावण का कौन-सा विशालकाय भाई महीनों तक सोता रहता था?","மாதக்கணக்கில் உறங்கும் ராவணனின் பேருருவம் கொண்ட தம்பி யார்?","నెలల తరబడి నిద్రపోయే రావణుని భారీకాయ తమ్ముడు ఎవరు?"],["कुम्भकर्ण एक वर के कारण महीनों सोता था, और लंका के युद्ध में लड़ने के लिए उसे जगाया गया।","கும்பகர்ணன் ஒரு வரத்தால் மாதக்கணக்கில் உறங்கினான்; இலங்கைப் போரில் போரிட அவன் எழுப்பப்பட்டான்.","కుంభకర్ణుడు ఒక వరం వల్ల నెలల తరబడి నిద్రపోయాడు; లంకా యుద్ధంలో పోరాడటానికి అతన్ని లేపారు."]],[["रावण के किस पुत्र ने इन्द्र को हराकर अपना नाम पाया?","இந்திரனை வென்றதால் பெயர் பெற்ற ராவணனின் மகன் யார்?","ఇంద్రుని ఓడించడం వల్ల పేరు పొందిన రావణుని కుమారుడు ఎవరు?"],["इन्द्रजित्, जिसे मेघनाद भी कहा जाता है, रावण का ज्येष्ठ पुत्र था और अपने मायावी अस्त्रों के लिए प्रसिद्ध था।","இந்திரஜித், மேகநாதன் எனவும் அழைக்கப்படுபவன், ராவணனின் மூத்த மகன்; மாயா ஆயுதங்களுக்குப் புகழ்பெற்றவன்.","ఇంద్రజిత్తు, మేఘనాదుడు అని కూడా పిలుస్తారు, రావణుని పెద్ద కుమారుడు; మాయా అస్త్రాలకు ప్రసిద్ధి."]]]);
 })();
-/* Character photos: drop images/characters/<id>.webp|jpg|png and they replace the drawn portrait. */
+/* Character pictures. Known files are listed here so they show on the very first draw (no waiting for probes).
+   To add one: put images/characters/<id>.jpg|png|webp in the folder; it is detected automatically (and can also be added to this list). */
 (function(){
-  const exts=['jpg','webp','png','jpeg']; let found=0, pending=CHARS.length;
-  CHARS.forEach(c=>{
+  const LISTED=["abhimanyu.jpg","ahalya.jpg","arjuna.jpg","ashvatthama.jpg","barbarika.jpg","bharata.jpg","bhima.jpg","bhishma.jpg","dasharatha.jpg","dhritarashtra.jpg","draupadi.jpg","drona.jpg","duryodhana.jpg","ekalavya.jpg","gandhari.jpg","ghatotkacha.jpg","hanuman.jpg","indrajit.jpg","jatayu.jpg","kaikeyi.jpg","karna.jpg","krishna.jpg","kumbhakarna.jpg","kunti.jpg","lakshmana.jpg","mandodari.jpg","rama.jpg","ravana.jpg","sanjaya.jpg","shabari.jpg","shakuni.jpg","shikhandi.jpg","sita.jpg","sugriva.jpg","trijata.jpg","ulupi.jpg","vibhishana.jpg","vidura.jpg","vyasa.jpg","yudhishthira.jpg"];
+  LISTED.forEach(f=>{ IMAGES[f.replace(/\.[^.]+$/,'')] = 'images/characters/'+f; });
+  const rest=CHARS.filter(c=>!IMAGES[c.id]), exts=['jpg','webp','png','jpeg']; let pending=rest.length, found=0;
+  if(!pending) return;
+  rest.forEach(c=>{
     const tryExt=i=>{
       if(i>=exts.length){ if(--pending===0&&found&&window.__rerender) window.__rerender(); return; }
       const im=new Image(), src='images/characters/'+c.id+'.'+exts[i];
@@ -1722,7 +1728,7 @@ function archResults(){
   if(ARCH.err) return '<p class="err">'+esc(t('archErr'))+'</p>';
   if(ARCH.open){
     const id=archId(ARCH.open); if(!id) return '';
-    return '<div class="row"><a class="quiet" href="https://archive.org/details/'+id+'" target="_blank" rel="noopener">'+esc(t('archOpen'))+'</a><button class="quiet" type="button" data-arch="back">←</button></div>'+
+    return '<div class="row"><a class="quiet" href="https://archive.org/details/'+id+'" target="_blank" rel="noopener">'+esc(t('archOpen'))+'</a><button class="quiet" type="button" data-arch="full">⛶ '+esc(t('archFull'))+'</button><button class="quiet" type="button" data-arch="back">←</button></div>'+
       '<iframe class="arch-frame" title="archive.org" src="https://archive.org/embed/'+id+'" allowfullscreen loading="lazy"></iframe>';
   }
   if(!ARCH.docs) return '<p class="note">'+esc(t('archIntro'))+'</p>';
@@ -1742,6 +1748,25 @@ async function archSearch(q, base){
   }catch(e){ ARCH.err=true; }
   ARCH.busy=false; archPaint();
 }
+/* Full screen: use the browser's Fullscreen API on the viewer; where it is unavailable (some phones) fall back to a fixed overlay. */
+function archToggleFull(){
+  const f=document.querySelector('.arch-frame'); if(!f) return;
+  if(document.fullscreenElement||f.classList.contains('arch-full')){ archExitFull(); return; }
+  const go = f.requestFullscreen ? f.requestFullscreen() : (f.webkitRequestFullscreen ? (f.webkitRequestFullscreen(), null) : null);
+  if(go && go.catch) go.catch(()=>archOverlay(f)); else if(!go && !f.webkitRequestFullscreen) archOverlay(f);
+}
+function archOverlay(f){
+  f.classList.add('arch-full');
+  let b=document.getElementById('archUnfull');
+  if(!b){ b=document.createElement('button'); b.id='archUnfull'; b.type='button'; b.className='seal arch-unfull'; b.dataset.arch='unfull'; document.body.append(b); }
+  b.textContent='✕ '+t('archExit'); b.hidden=false;
+}
+function archExitFull(){
+  if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+  const f=document.querySelector('.arch-frame'); if(f) f.classList.remove('arch-full');
+  const b=document.getElementById('archUnfull'); if(b) b.hidden=true;
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') archExitFull(); });
 function archPaint(){ const o=document.getElementById('archOut'); if(o&&state.view==='archive') o.innerHTML=archResults(); }
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-arch]'); if(!b||state.view!=='archive') return;
@@ -1749,7 +1774,9 @@ document.addEventListener('click',e=>{
   if(a==='go'){ const q=(document.getElementById('archQ').value||'').trim(); archSearch(q,q?'':null); }
   else if(a==='preset'){ const p=ARCH_PRESETS[+b.dataset.i]; document.getElementById('archQ').value=''; archSearch('',p[1]); }
   else if(a==='read'){ ARCH.open=b.dataset.id; archPaint(); }
-  else if(a==='back'){ ARCH.open=null; archPaint(); }
+  else if(a==='back'){ archExitFull(); ARCH.open=null; archPaint(); }
+  else if(a==='full'){ archToggleFull(); }
+  else if(a==='unfull'){ archExitFull(); }
 });
 document.addEventListener('keydown',e=>{ if(e.target.id==='archQ'&&e.key==='Enter'){ e.preventDefault(); document.querySelector('[data-arch=go]').click(); } });
 
