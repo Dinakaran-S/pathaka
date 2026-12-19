@@ -868,6 +868,11 @@ RQUIZ.push(
     tryExt(0);
   });
 })();
+/* Hindi, Tamil, Telugu for characters first written in English only (data in js/chars-i18n.js) */
+if(typeof CHAR_TR!=='undefined') CHARS.forEach(c=>{ const tr=CHAR_TR[c.id]; if(!tr) return; ['role','bio','imp'].forEach(k=>{ if(c[k] && c[k].length<4 && tr[k]) c[k]=[c[k][0],...tr[k]]; }); });
+/* Hindi, Tamil, Telugu for older quiz questions and the Ramayana timeline (data in js/quiz-i18n.js) */
+if(typeof QUIZ_TR!=='undefined') [QUIZ,RQUIZ].forEach(bank=>bank.forEach(x=>{ const tr=QUIZ_TR[x.q[0]]; if(tr && x.q.length<4){ x.q=[x.q[0],...tr.q]; x.e=[x.e[0],...tr.e]; } }));
+if(typeof EVENTS_RA_TR!=='undefined') EVENTS_RA.forEach((ev,i)=>{ if(EVENTS_RA_TR[i] && ev.d.length<4) ev.d=[ev.d[0],...EVENTS_RA_TR[i]]; });
 const QUIZZES = { mb:QUIZ, ra:RQUIZ };
 
 /* ---------------------------------------------------------------------
